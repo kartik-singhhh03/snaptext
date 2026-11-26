@@ -1,0 +1,48 @@
+SnapText Phase 2 — Manual Android device checklist
+==================================================
+
+Prerequisites:
+- Android device or emulator with camera (or gallery images)
+- Flutter SDK on PATH
+- Android SDK installed (API 36 recommended)
+
+Commands:
+  flutter pub get
+  flutter run
+
+Test cases:
+1. Capturing an image
+   - Home → Scan Document OR Scanner → Take Photo
+   - Accept camera permission if prompted
+   - Capture a document photo
+   - Confirm preview opens with the image, filename, and size
+
+2. Importing a single image
+   - Scanner → Select From Gallery
+   - Pick one photo
+   - Confirm preview shows a large single-image layout
+
+3. Selecting multiple images
+   - Home → Import Image OR Scanner → Select Multiple Images
+   - Select 2+ photos
+   - Confirm grid thumbnails, active preview switching, and count badge
+
+4. Cancelling selection
+   - Start camera or gallery and cancel/back out
+   - Confirm no crash, no error snackbar, return to Home/Scanner gracefully
+
+5. Recovering after Activity recreation
+   - Start camera capture on a low-memory device/emulator
+   - Background the app aggressively (or use "Don't keep activities")
+   - Complete capture
+   - Confirm retrieveLostData restores images into preview without duplicates
+
+6. Opening a large image
+   - Import a high-resolution photo
+   - Confirm preview loads without freezing (cacheWidth decoding)
+   - Confirm Continue to Editor shows image metadata and OCR-pending message
+
+Notes:
+- Do not expect OCR output in this phase.
+- App must not request MANAGE_EXTERNAL_STORAGE or broad READ_MEDIA_IMAGES.
+- iOS camera/gallery must be verified on macOS/Xcode or a physical iPhone.
