@@ -13,6 +13,7 @@ import '../../../services/documents/models/saved_document.dart';
 import '../../../services/documents/providers/document_providers.dart';
 import '../../../services/export/export_models.dart';
 import '../../../services/export/export_providers.dart';
+import '../../../services/export/searchable_pdf_export_service.dart';
 import '../../../services/image/image_selection_provider.dart';
 import '../../../services/ocr/ocr_result.dart';
 import '../../../services/ocr/ocr_script.dart';
@@ -376,12 +377,22 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     final pageTexts = _isSavedMode
         ? _savedPages.map((page) => page.recognizedText).toList(growable: false)
         : session.results.map((r) => r.fullText).toList(growable: false);
+    final overlays = <ExportPageOverlay>[];
+    for (var i = 0; i < session.results.length; i++) {
+      overlays.add(
+        SearchablePdfOverlayBuilder.fromOcrResult(
+          result: session.results[i],
+          pageIndex: i,
+        ),
+      );
+    }
     return ExportContent(
       title: _titleController.text,
       // Always export the visible editor body so unsaved edits are included.
       bodyText: _bodyController.text,
       pageTexts: _bodyController.text.trim().isEmpty ? pageTexts : const [],
       pageImagePaths: _currentPageImagePaths(),
+      pageOverlays: overlays,
       createdAt: _savedDocument?.createdAt ??
           session.activeResult?.processedAt ??
           DateTime.now(),
@@ -419,7 +430,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                   leading: const Icon(Icons.picture_as_pdf_outlined),
                   title: const Text('Text PDF'),
                   subtitle: const Text(
-                    'Professionally formatted selectable text.',
+                    'Selectable extracted text.',
                   ),
                   onTap: () => Navigator.of(context).pop(ExportFormat.textPdf),
                 ),
@@ -427,10 +438,19 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                   leading: const Icon(Icons.document_scanner_outlined),
                   title: const Text('Scanned PDF'),
                   subtitle: const Text(
-                    'Preserves the original scanned page appearance.',
+                    'Original appearance, image-based.',
                   ),
                   onTap: () =>
                       Navigator.of(context).pop(ExportFormat.scannedPdf),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.find_in_page_outlined),
+                  title: const Text('Searchable PDF'),
+                  subtitle: const Text(
+                    'Original appearance plus searchable OCR.',
+                  ),
+                  onTap: () =>
+                      Navigator.of(context).pop(ExportFormat.searchablePdf),
                 ),
                 ListTile(
                   leading: const Icon(Icons.close),
@@ -482,14 +502,20 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   'Devanagari in Text PDF may show incorrect matras or '
-                  'conjuncts. Prefer Scanned PDF for faithful layout, or TXT '
-                  'for editable Unicode.',
+                  'conjuncts. Prefer Searchable or Scanned PDF for faithful '
+                  'layout, or TXT for editable Unicode.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 FilledButton(
+                  onPressed: () =>
+                      Navigator.of(context).pop(ExportFormat.searchablePdf),
+                  child: const Text('Use Searchable PDF'),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton(
                   onPressed: () =>
                       Navigator.of(context).pop(ExportFormat.scannedPdf),
                   child: const Text('Use Scanned PDF'),
@@ -528,12 +554,31 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       resolved = choice;
     }
 
-    if (resolved == ExportFormat.scannedPdf && !content.hasPageImages) {
+    if ((resolved == ExportFormat.scannedPdf ||
+            resolved == ExportFormat.searchablePdf) &&
+        !content.hasPageImages) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            resolved == ExportFormat.searchablePdf
+                ? 'Searchable PDF needs page images. Capture or open a document with images first.'
+                : 'Scanned PDF needs page images. Capture or open a document with images first.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (resolved == ExportFormat.searchablePdf &&
+        !content.hasSearchableGeometry) {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Scanned PDF needs page images. Capture or open a document with images first.',
+            'Searchable text is unavailable for this document. '
+            'OCR positions are only kept for the current scan session — '
+            'use Scanned PDF, or re-scan to capture layout.',
           ),
         ),
       );
@@ -948,6 +993,14 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                             onPressed: ref.watch(exportUiProvider).isExporting
                                 ? null
                                 : () => _runExport(ExportFormat.scannedPdf),
+                          ),
+                          AppButton(
+                            variant: AppButtonVariant.text,
+                            icon: Icons.find_in_page_outlined,
+                            label: 'Searchable PDF',
+                            onPressed: ref.watch(exportUiProvider).isExporting
+                                ? null
+                                : () => _runExport(ExportFormat.searchablePdf),
                           ),
                         ],
                       ),

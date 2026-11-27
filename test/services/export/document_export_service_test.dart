@@ -8,6 +8,7 @@ import 'package:snaptext/services/export/document_share_service.dart';
 import 'package:snaptext/services/export/export_models.dart';
 import 'package:snaptext/services/export/pdf_export_service.dart';
 import 'package:snaptext/services/export/scanned_pdf_export_service.dart';
+import 'package:snaptext/services/export/searchable_pdf_export_service.dart';
 import 'package:snaptext/services/export/txt_export_service.dart';
 
 class _SlowTxt extends TxtExportService {
@@ -50,6 +51,8 @@ void main() {
       pdfExportService: _StubPdf(tempDir),
       scannedPdfExportService:
           ScannedPdfExportService(temporaryDirectory: () => tempDir),
+      searchablePdfExportService:
+          SearchablePdfExportService(temporaryDirectory: () => tempDir),
       shareService: DocumentShareService(
         shareFiles: ({required files, String? subject}) async {
           sharedPaths.addAll(files.map((f) => f.path));
@@ -98,7 +101,7 @@ void main() {
     await first;
   });
 
-  test('routes textPdf and scannedPdf formats', () async {
+  test('routes textPdf, scannedPdf, and searchablePdf formats', () async {
     final textPdf = await service.export(
       content: const ExportContent(title: 'Text', bodyText: 'Hello'),
       format: ExportFormat.textPdf,
@@ -110,6 +113,18 @@ void main() {
       () => service.export(
         content: const ExportContent(title: 'NoImages', bodyText: 'x'),
         format: ExportFormat.scannedPdf,
+      ),
+      throwsA(isA<ExportException>()),
+    );
+
+    expect(
+      () => service.export(
+        content: const ExportContent(
+          title: 'NoGeometry',
+          bodyText: 'x',
+          pageImagePaths: ['missing.jpg'],
+        ),
+        format: ExportFormat.searchablePdf,
       ),
       throwsA(isA<ExportException>()),
     );

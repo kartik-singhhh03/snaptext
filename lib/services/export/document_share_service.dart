@@ -22,7 +22,8 @@ class DocumentShareService {
     }
 
     final mime = file.format == ExportFormat.textPdf ||
-            file.format == ExportFormat.scannedPdf
+            file.format == ExportFormat.scannedPdf ||
+            file.format == ExportFormat.searchablePdf
         ? 'application/pdf'
         : 'text/plain';
     final xFile = XFile(path, mimeType: mime);

@@ -5,6 +5,7 @@ import 'document_share_service.dart';
 import 'export_models.dart';
 import 'pdf_export_service.dart';
 import 'scanned_pdf_export_service.dart';
+import 'searchable_pdf_export_service.dart';
 import 'txt_export_service.dart';
 
 final txtExportServiceProvider = Provider<TxtExportService>((ref) {
@@ -19,6 +20,11 @@ final scannedPdfExportServiceProvider = Provider<ScannedPdfExportService>((ref) 
   return ScannedPdfExportService();
 });
 
+final searchablePdfExportServiceProvider =
+    Provider<SearchablePdfExportService>((ref) {
+  return SearchablePdfExportService();
+});
+
 final documentShareServiceProvider = Provider<DocumentShareService>((ref) {
   return DocumentShareService();
 });
@@ -28,6 +34,7 @@ final documentExportServiceProvider = Provider<DocumentExportService>((ref) {
     txtExportService: ref.watch(txtExportServiceProvider),
     pdfExportService: ref.watch(pdfExportServiceProvider),
     scannedPdfExportService: ref.watch(scannedPdfExportServiceProvider),
+    searchablePdfExportService: ref.watch(searchablePdfExportServiceProvider),
     shareService: ref.watch(documentShareServiceProvider),
   );
 });
@@ -91,6 +98,7 @@ class ExportUiController extends Notifier<ExportUiState> {
           ExportFormat.txt => 'Text file ready to share',
           ExportFormat.textPdf => 'Text PDF ready to share',
           ExportFormat.scannedPdf => 'Scanned PDF ready to share',
+          ExportFormat.searchablePdf => 'Searchable PDF ready to share',
         },
         lastFile: file,
       );

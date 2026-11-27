@@ -18,9 +18,12 @@ import 'package:snaptext/services/export/export_models.dart';
 import 'package:snaptext/services/export/export_providers.dart';
 import 'package:snaptext/services/export/pdf_export_service.dart';
 import 'package:snaptext/services/export/scanned_pdf_export_service.dart';
+import 'package:snaptext/services/export/searchable_pdf_export_service.dart';
 import 'package:snaptext/services/export/txt_export_service.dart';
 import 'package:snaptext/services/image/image_selection_provider.dart';
 import 'package:snaptext/services/image/image_storage_service.dart';
+import 'package:snaptext/services/ocr/ocr_block.dart';
+import 'package:snaptext/services/ocr/ocr_line.dart';
 import 'package:snaptext/services/ocr/ocr_result.dart';
 import 'package:snaptext/services/ocr/ocr_script.dart';
 import 'package:snaptext/services/ocr/ocr_service_provider.dart';
@@ -34,6 +37,7 @@ class _RecordingExportService extends DocumentExportService {
     required super.txtExportService,
     required super.pdfExportService,
     required super.scannedPdfExportService,
+    required super.searchablePdfExportService,
     required super.shareService,
   });
 
@@ -80,6 +84,8 @@ void main() {
       pdfExportService: PdfExportService(temporaryDirectory: () => tempRoot),
       scannedPdfExportService:
           ScannedPdfExportService(temporaryDirectory: () => tempRoot),
+      searchablePdfExportService:
+          SearchablePdfExportService(temporaryDirectory: () => tempRoot),
       shareService: DocumentShareService(),
     );
   });
@@ -103,10 +109,32 @@ void main() {
         OcrResult(
           id: 'r1',
           sourceImagePath: pageImagePath,
-          fullText: 'Original OCR',
+          fullText: 'Original OCR CO1',
           script: OcrScript.latin,
           processedAt: DateTime.utc(2026, 1, 1),
-          blocks: const [],
+          blocks: const [
+            OcrBlock(
+              text: 'Original OCR CO1',
+              boundingBox: Rect.fromLTWH(0, 0, 200, 40),
+              cornerPoints: [],
+              recognizedLanguages: ['en'],
+              lines: [
+                OcrLine(
+                  text: 'Original OCR',
+                  boundingBox: Rect.fromLTWH(10, 10, 120, 18),
+                  cornerPoints: [],
+                  recognizedLanguages: ['en'],
+                ),
+                OcrLine(
+                  text: 'CO1',
+                  boundingBox: Rect.fromLTWH(150, 10, 40, 18),
+                  cornerPoints: [],
+                  recognizedLanguages: ['en'],
+                  confidence: 0.95,
+                ),
+              ],
+            ),
+          ],
         ),
       ],
     );
@@ -136,7 +164,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
-  testWidgets('Export sheet lists TXT, Text PDF, and Scanned PDF', (
+  testWidgets('Export sheet lists TXT, Text, Scanned, and Searchable PDF', (
     tester,
   ) async {
     await pumpEditor(tester);
@@ -145,6 +173,7 @@ void main() {
     expect(find.text('Export TXT'), findsOneWidget);
     expect(find.text('Text PDF'), findsOneWidget);
     expect(find.text('Scanned PDF'), findsOneWidget);
+    expect(find.text('Searchable PDF'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Export'));
     await tester.pump();
@@ -153,6 +182,11 @@ void main() {
     expect(find.text('Plain Text (.txt)'), findsOneWidget);
     expect(find.text('Text PDF'), findsWidgets);
     expect(find.text('Scanned PDF'), findsWidgets);
+    expect(find.text('Searchable PDF'), findsWidgets);
+    expect(
+      find.text('Original appearance plus searchable OCR.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('TXT export uses unsaved editor text', (tester) async {
@@ -182,8 +216,8 @@ void main() {
 
   testWidgets('Scanned PDF uses OCR session image paths', (tester) async {
     await pumpEditor(tester);
-    await tester.ensureVisible(find.text('Scanned PDF'));
-    await tester.tap(find.text('Scanned PDF'));
+    await tester.ensureVisible(find.text('Scanned PDF').first);
+    await tester.tap(find.text('Scanned PDF').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -191,6 +225,23 @@ void main() {
     expect(
       exportService.lastContent?.pageImagePaths,
       contains(pageImagePath),
+    );
+  });
+
+  testWidgets('Searchable PDF includes session OCR overlays', (tester) async {
+    await pumpEditor(tester);
+    await tester.ensureVisible(find.text('Searchable PDF').first);
+    await tester.tap(find.text('Searchable PDF').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(exportService.formats, contains(ExportFormat.searchablePdf));
+    final overlays = exportService.lastContent?.pageOverlays ?? const [];
+    expect(overlays, isNotEmpty);
+    expect(overlays.first.hasUsableGeometry, isTrue);
+    expect(
+      overlays.first.lines.any((line) => line.text == 'CO1'),
+      isTrue,
     );
   });
 
