@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_constants.dart';
 import 'app_button.dart';
 
-/// Friendly empty-state illustration with optional call-to-action.
+/// Compact empty state — no oversized decorative icon plates.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -35,20 +35,12 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(AppRadii.xl),
-              ),
-              child: Icon(icon, size: 40, color: theme.colorScheme.primary),
-            ),
-            const SizedBox(height: AppSpacing.lg),
+            Icon(icon, size: 32, color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(height: AppSpacing.md),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge,
+              style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(

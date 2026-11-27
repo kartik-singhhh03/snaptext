@@ -17,7 +17,12 @@ void main() {
     },
   );
 
+  test('Auto does not map to a single ML Kit script', () {
+    expect(() => OcrScript.auto.mlKitScript, throwsStateError);
+  });
+
   test('script labels are human-readable', () {
+    expect(OcrScript.auto.label, 'Auto');
     expect(OcrScript.latin.label, 'Latin');
     expect(OcrScript.devanagari.label, 'Devanagari');
   });

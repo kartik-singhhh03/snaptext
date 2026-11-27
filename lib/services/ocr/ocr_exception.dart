@@ -9,12 +9,12 @@ sealed class OcrException implements Exception {
 
 class OcrMissingFileException extends OcrException {
   const OcrMissingFileException(String path)
-    : super('Image file was not found: $path');
+    : super('The selected image file is missing or was moved.');
 }
 
 class OcrInvalidImageException extends OcrException {
   const OcrInvalidImageException(String path)
-    : super('The file is not a readable image: $path');
+    : super('The selected file is empty or not a readable image.');
 }
 
 class OcrUnsupportedScriptException extends OcrException {
@@ -27,7 +27,10 @@ class OcrUnsupportedScriptException extends OcrException {
 
 class OcrProcessingException extends OcrException {
   const OcrProcessingException(String details)
-    : super('Text recognition failed: $details');
+    : super(
+        'Text recognition failed. Try another image or script, '
+        'or check that the image is clear and readable.',
+      );
 }
 
 class OcrCancelledException extends OcrException {

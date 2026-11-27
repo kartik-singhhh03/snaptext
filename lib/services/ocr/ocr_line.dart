@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'dart:ui';
 
+import 'ocr_element.dart';
+
 /// One recognized line of text.
 class OcrLine {
   const OcrLine({
@@ -10,6 +12,7 @@ class OcrLine {
     required this.recognizedLanguages,
     this.confidence,
     this.angle,
+    this.elements = const [],
   });
 
   final String text;
@@ -22,4 +25,7 @@ class OcrLine {
 
   /// Android-only when provided by ML Kit; never fabricated.
   final double? angle;
+
+  /// Word/elements when the engine provides them; empty if unavailable.
+  final List<OcrElement> elements;
 }

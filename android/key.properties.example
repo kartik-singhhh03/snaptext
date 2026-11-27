@@ -1,0 +1,7 @@
+# Copy this file to android/key.properties and fill in local values.
+# NEVER commit android/key.properties or the .jks/.keystore file.
+
+storePassword=REPLACE_WITH_KEYSTORE_PASSWORD
+keyPassword=REPLACE_WITH_KEY_PASSWORD
+keyAlias=snaptext-upload
+storeFile=D:/SnapTextKeys/snaptext-upload.jks

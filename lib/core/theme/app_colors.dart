@@ -1,79 +1,82 @@
 import 'package:material_ui/material_ui.dart';
 
-/// SnapText colour tokens — deep navy primary, soft blue accent, off-white surfaces.
+/// Phase 5E editorial colour tokens (Photsy-inspired, SnapText-original).
 abstract final class AppColors {
-  // Brand
-  static const Color navy = Color(0xFF0B1F3A);
-  static const Color navyMid = Color(0xFF15325A);
-  static const Color accent = Color(0xFF4A90D9);
-  static const Color accentSoft = Color(0xFF7EB6F0);
-  static const Color accentMuted = Color(0xFFD6E8F8);
+  // Accents
+  static const Color accent = Color(0xFF315FA8);
+  static const Color accentSoft = Color(0xFF91B8EB);
+  static const Color accentMuted = Color(0xFFE8EEF7);
+  static const Color coral = Color(0xFFE98273);
+  static const Color lavender = Color(0xFFB7A8D9);
 
-  // Light surfaces
-  static const Color lightBackground = Color(0xFFF5F7FA);
+  // Light
+  static const Color lightBackground = Color(0xFFF7F6F2);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceAlt = Color(0xFFEEF2F7);
-  static const Color lightBorder = Color(0xFFD8E0EA);
+  static const Color lightSurfaceAlt = Color(0xFFF0EEE8);
+  static const Color lightBorder = Color(0xFFE7E4DE);
 
-  // Dark surfaces
-  static const Color darkBackground = Color(0xFF081426);
-  static const Color darkSurface = Color(0xFF102038);
-  static const Color darkSurfaceAlt = Color(0xFF17304F);
-  static const Color darkBorder = Color(0xFF2A4060);
+  // Dark
+  static const Color darkBackground = Color(0xFF111922);
+  static const Color darkSurface = Color(0xFF1B2734);
+  static const Color darkSurfaceAlt = Color(0xFF243343);
+  static const Color darkBorder = Color(0xFF354253);
 
   // Text
-  static const Color textPrimaryLight = Color(0xFF0F1C2E);
-  static const Color textSecondaryLight = Color(0xFF5A6B80);
-  static const Color textPrimaryDark = Color(0xFFF2F6FB);
-  static const Color textSecondaryDark = Color(0xFFA8B7CB);
+  static const Color textPrimaryLight = Color(0xFF17171B);
+  static const Color textSecondaryLight = Color(0xFF74727A);
+  static const Color textPrimaryDark = Color(0xFFF3F1EA);
+  static const Color textSecondaryDark = Color(0xFFA6B1BF);
 
   // Semantic
-  static const Color success = Color(0xFF2F9E6B);
-  static const Color warning = Color(0xFFD0892C);
-  static const Color error = Color(0xFFC44545);
-  static const Color premiumGold = Color(0xFFC9A227);
+  static const Color success = Color(0xFF3D7A5C);
+  static const Color warning = Color(0xFFB8852F);
+  static const Color error = Color(0xFFB54A4A);
+  static const Color premiumGold = Color(0xFF9A7B3C);
+
+  static const Color navy = textPrimaryLight;
+  static const Color navyMid = Color(0xFF2A3644);
 
   static const ColorScheme lightScheme = ColorScheme(
     brightness: Brightness.light,
-    primary: navy,
-    onPrimary: Colors.white,
+    primary: accent,
+    onPrimary: Color(0xFFFAFAF8),
     primaryContainer: accentMuted,
-    onPrimaryContainer: navy,
+    onPrimaryContainer: textPrimaryLight,
     secondary: accent,
-    onSecondary: Colors.white,
-    secondaryContainer: Color(0xFFE3F0FC),
-    onSecondaryContainer: navyMid,
-    tertiary: premiumGold,
-    onTertiary: navy,
+    onSecondary: Color(0xFFFAFAF8),
+    secondaryContainer: accentMuted,
+    onSecondaryContainer: textPrimaryLight,
+    tertiary: coral,
+    onTertiary: textPrimaryLight,
     error: error,
-    onError: Colors.white,
+    onError: Color(0xFFFAFAF8),
     surface: lightSurface,
     onSurface: textPrimaryLight,
     onSurfaceVariant: textSecondaryLight,
     outline: lightBorder,
-    outlineVariant: Color(0xFFE4EAF1),
+    outlineVariant: Color(0xFFEFECE6),
     surfaceContainerHighest: lightSurfaceAlt,
   );
 
   static const ColorScheme darkScheme = ColorScheme(
     brightness: Brightness.dark,
     primary: accentSoft,
-    onPrimary: navy,
-    primaryContainer: navyMid,
-    onPrimaryContainer: accentMuted,
-    secondary: accent,
-    onSecondary: Colors.white,
+    onPrimary: darkBackground,
+    primaryContainer: Color(0xFF243D5C),
+    onPrimaryContainer: textPrimaryDark,
+    secondary: accentSoft,
+    onSecondary: darkBackground,
     secondaryContainer: darkSurfaceAlt,
-    onSecondaryContainer: accentMuted,
-    tertiary: premiumGold,
+    onSecondaryContainer: textPrimaryDark,
+    tertiary: coral,
     onTertiary: darkBackground,
-    error: Color(0xFFE57373),
-    onError: navy,
+    error: Color(0xFFD98989),
+    onError: darkBackground,
     surface: darkSurface,
     onSurface: textPrimaryDark,
     onSurfaceVariant: textSecondaryDark,
     outline: darkBorder,
-    outlineVariant: Color(0xFF1E3350),
+    outlineVariant: Color(0xFF2C3A4A),
     surfaceContainerHighest: darkSurfaceAlt,
   );
 }

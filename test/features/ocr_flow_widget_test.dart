@@ -10,6 +10,7 @@ import 'package:snaptext/core/routing/app_router.dart';
 import 'package:snaptext/core/utils/theme_controller.dart';
 import 'package:snaptext/features/editor/presentation/editor_screen.dart';
 import 'package:snaptext/features/preview/presentation/image_preview_screen.dart';
+import 'package:snaptext/services/documents/providers/document_providers.dart';
 import 'package:snaptext/services/image/image_selection_provider.dart';
 import 'package:snaptext/services/image/image_storage_service.dart';
 import 'package:snaptext/services/image/selected_image.dart';
@@ -19,7 +20,9 @@ import 'package:snaptext/services/ocr/ocr_result.dart';
 import 'package:snaptext/services/ocr/ocr_script.dart';
 import 'package:snaptext/services/ocr/ocr_service_provider.dart';
 
+import '../helpers/fake_document_repository.dart';
 import '../helpers/fake_image_selection_service.dart';
+import '../helpers/ads_test_overrides.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -91,15 +94,19 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...disableAdsOverrides(),
           sharedPreferencesProvider.overrideWithValue(prefs),
           imageSelectionServiceProvider.overrideWithValue(fakePicker),
           imageStorageServiceProvider.overrideWithValue(
             ImageStorageService(documentsDirectory: tempRoot),
           ),
+          documentRepositoryProvider.overrideWithValue(
+            FakeDocumentRepository(),
+          ),
           ocrServiceProvider.overrideWithValue(fakeOcr),
           imageSelectionProvider.overrideWith(() => _SeededSelection(images)),
         ],
-        child: SnapTextApp(router: router, skipLostDataRecovery: true),
+        child: SnapTextApp(router: router, skipLostDataRecovery: true, skipAdBootstrap: true, skipSubscriptionBootstrap: true),
       ),
     );
     await tester.pump();
@@ -124,16 +131,20 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...disableAdsOverrides(),
           sharedPreferencesProvider.overrideWithValue(prefs),
           imageSelectionServiceProvider.overrideWithValue(fakePicker),
           imageStorageServiceProvider.overrideWithValue(
             ImageStorageService(documentsDirectory: tempRoot),
           ),
+          documentRepositoryProvider.overrideWithValue(
+            FakeDocumentRepository(),
+          ),
           ocrServiceProvider.overrideWithValue(fakeOcr),
           imageSelectionProvider.overrideWith(() => _SeededSelection(images)),
           ocrSessionProvider.overrideWith(() => _SeededOcrSession(ocrSeed)),
         ],
-        child: SnapTextApp(router: router, skipLostDataRecovery: true),
+        child: SnapTextApp(router: router, skipLostDataRecovery: true, skipAdBootstrap: true, skipSubscriptionBootstrap: true),
       ),
     );
     await tester.pump();
@@ -144,11 +155,16 @@ void main() {
     await pumpPreview(tester, images: [selected(imageFile, 'one')]);
     expect(find.byType(ImagePreviewScreen), findsOneWidget);
     expect(find.text('Extract Text'), findsOneWidget);
+    expect(find.text('Auto'), findsOneWidget);
     expect(find.text('Latin'), findsWidgets);
     expect(find.text('Devanagari'), findsOneWidget);
+    expect(find.text('Rotate left'), findsOneWidget);
+    expect(find.text('Page 1'), findsWidgets);
   });
 
-  testWidgets('Extract Text action runs OCR and reaches success', (tester) async {
+  testWidgets('Extract Text action runs OCR and reaches success', (
+    tester,
+  ) async {
     fakeOcr = FakeOcrService(
       verifyFiles: false,
       responses: {imageFile.path: 'Recognized Latin text'},
@@ -182,7 +198,7 @@ void main() {
       tester,
       images: [selected(imageFile, 'one')],
     );
-    final chip = find.widgetWithText(ChoiceChip, 'Devanagari');
+    final chip = find.widgetWithText(FilterChip, 'Devanagari');
     await tester.ensureVisible(chip);
     await tester.pump();
     await tester.tap(chip);
@@ -241,10 +257,7 @@ void main() {
     await pumpEditor(
       tester,
       images: [selected(imageFile, 'one')],
-      ocrSeed: OcrSessionState(
-        status: OcrStatus.success,
-        results: [result],
-      ),
+      ocrSeed: OcrSessionState(status: OcrStatus.success, results: [result]),
     );
 
     expect(find.byType(EditorScreen), findsOneWidget);
@@ -256,11 +269,45 @@ void main() {
 
     expect(copied, contains('Clipboard sample'));
     expect(find.text('Copied to clipboard'), findsOneWidget);
+    expect(find.textContaining('characters'), findsOneWidget);
+    expect(find.textContaining('0 characters'), findsNothing);
 
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
       null,
     );
+  });
+
+  testWidgets('Editor counter tracks visible text, clear, and typing', (
+    tester,
+  ) async {
+    final result = OcrResult(
+      id: 'r1',
+      sourceImagePath: imageFile.path,
+      fullText: 'One two three',
+      script: OcrScript.latin,
+      processedAt: DateTime.utc(2026, 1, 2, 10),
+      blocks: const [],
+    );
+
+    await pumpEditor(
+      tester,
+      images: [selected(imageFile, 'one')],
+      ocrSeed: OcrSessionState(status: OcrStatus.success, results: [result]),
+    );
+
+    expect(find.textContaining('characters'), findsOneWidget);
+    expect(find.textContaining('0 characters · 0 words'), findsNothing);
+    expect(find.text('One two three'), findsOneWidget);
+
+    await tester.tap(find.text('Clear'));
+    await pumpFrames(tester, times: 4);
+    expect(find.textContaining('0 characters · 0 words'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).last, 'नमस्ते world');
+    await pumpFrames(tester, times: 4);
+    expect(find.textContaining('0 characters · 0 words'), findsNothing);
+    expect(find.textContaining('characters'), findsOneWidget);
   });
 
   testWidgets('Editor switches multiple image results', (tester) async {
@@ -285,10 +332,7 @@ void main() {
 
     await pumpEditor(
       tester,
-      images: [
-        selected(imageFile, 'one'),
-        selected(imageFileB, 'two'),
-      ],
+      images: [selected(imageFile, 'one'), selected(imageFileB, 'two')],
       ocrSeed: OcrSessionState(
         status: OcrStatus.success,
         results: results,

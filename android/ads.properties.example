@@ -1,0 +1,15 @@
+# Copy to android/ads.properties (gitignored) before a production Play build
+# that should show live ads.
+#
+# AdMob App ID and unit IDs are public configuration values, not secrets.
+# They must still never be Google's sample / test IDs in a store build.
+#
+# Also pass the same App ID and the Native unit ID to Flutter:
+#   flutter build appbundle \
+#     --dart-define=ADMOB_APP_ID=ca-app-pub-xxxxxxxx~yyyyyyyyyy \
+#     --dart-define=ADMOB_NATIVE_UNIT_ID=ca-app-pub-xxxxxxxx/zzzzzzzzzz
+#
+# Without both dart-defines, release builds keep ads disabled in Dart even if
+# this file exists.
+
+admobAppId=ca-app-pub-xxxxxxxx~yyyyyyyyyy

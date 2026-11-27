@@ -9,6 +9,7 @@ import '../../features/premium/presentation/premium_screen.dart';
 import '../../features/preview/presentation/image_preview_screen.dart';
 import '../../features/scanner/presentation/scanner_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/verify/presentation/verify_screen.dart';
 import '../constants/app_constants.dart';
 
 /// Route path constants.
@@ -19,7 +20,11 @@ abstract final class AppRoutes {
   static const String scanner = '/scanner';
   static const String preview = '/preview';
   static const String editor = '/editor';
+  static const String verify = '/verify';
+  static const String document = '/document/:documentId';
   static const String premium = '/premium';
+
+  static String documentPath(String documentId) => '/document/$documentId';
 }
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
@@ -87,6 +92,21 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.verify,
+        name: 'verify',
+        builder: (context, state) => const VerifyScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.document,
+        name: 'document',
+        builder: (context, state) {
+          final id = state.pathParameters['documentId']!;
+          return EditorScreen(documentId: id);
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.premium,
         name: 'premium',
         builder: (context, state) => const PremiumScreen(),
@@ -110,31 +130,41 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: _onTap,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-            tooltip: 'Home',
+      bottomNavigationBar: Material(
+        color: theme.cardColor,
+        elevation: 0,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: theme.dividerColor)),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.history_outlined),
-            selectedIcon: Icon(Icons.history_rounded),
-            label: 'History',
-            tooltip: 'Scan history',
+          child: NavigationBar(
+            selectedIndex: navigationShell.currentIndex,
+            onDestinationSelected: _onTap,
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home_rounded),
+                label: 'Home',
+                tooltip: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.history_outlined),
+                selectedIcon: Icon(Icons.history_rounded),
+                label: 'History',
+                tooltip: 'Scan history',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.settings_outlined),
+                selectedIcon: Icon(Icons.settings_rounded),
+                label: 'Settings',
+                tooltip: 'Settings',
+              ),
+            ],
           ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings_rounded),
-            label: 'Settings',
-            tooltip: 'Settings',
-          ),
-        ],
+        ),
       ),
     );
   }

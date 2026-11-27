@@ -2,19 +2,35 @@
 ///
 /// Bytes are never held in Riverpod state — only paths and metadata.
 class SelectedImage {
-  const SelectedImage({
+  SelectedImage({
     required this.id,
     required this.filePath,
     required this.fileName,
     required this.fileSizeBytes,
     required this.createdAt,
-  });
+    String? originalFilePath,
+    this.rotationQuarterTurns = 0,
+  }) : originalFilePath = originalFilePath ?? filePath;
 
   final String id;
+
+  /// Path used for preview + OCR (may be a rotated working copy).
   final String filePath;
+
   final String fileName;
   final int fileSizeBytes;
   final DateTime createdAt;
+
+  /// Immutable import path.
+  final String originalFilePath;
+
+  /// Clockwise quarter turns applied relative to [sourcePath] (0–3).
+  final int rotationQuarterTurns;
+
+  String get sourcePath => originalFilePath;
+
+  bool get isRotatedDerivative =>
+      rotationQuarterTurns % 4 != 0 && filePath != originalFilePath;
 
   String get formattedSize {
     if (fileSizeBytes < 1024) {
@@ -34,6 +50,8 @@ class SelectedImage {
     String? fileName,
     int? fileSizeBytes,
     DateTime? createdAt,
+    String? originalFilePath,
+    int? rotationQuarterTurns,
   }) {
     return SelectedImage(
       id: id ?? this.id,
@@ -41,6 +59,8 @@ class SelectedImage {
       fileName: fileName ?? this.fileName,
       fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
       createdAt: createdAt ?? this.createdAt,
+      originalFilePath: originalFilePath ?? this.originalFilePath,
+      rotationQuarterTurns: rotationQuarterTurns ?? this.rotationQuarterTurns,
     );
   }
 
@@ -50,15 +70,20 @@ class SelectedImage {
     'fileName': fileName,
     'fileSizeBytes': fileSizeBytes,
     'createdAt': createdAt.toIso8601String(),
+    'originalFilePath': originalFilePath,
+    'rotationQuarterTurns': rotationQuarterTurns,
   };
 
   factory SelectedImage.fromJson(Map<String, Object?> json) {
+    final path = json['filePath']! as String;
     return SelectedImage(
       id: json['id']! as String,
-      filePath: json['filePath']! as String,
+      filePath: path,
       fileName: json['fileName']! as String,
       fileSizeBytes: json['fileSizeBytes']! as int,
       createdAt: DateTime.parse(json['createdAt']! as String),
+      originalFilePath: json['originalFilePath'] as String? ?? path,
+      rotationQuarterTurns: (json['rotationQuarterTurns'] as int?) ?? 0,
     );
   }
 
@@ -69,14 +94,23 @@ class SelectedImage {
         other.filePath == filePath &&
         other.fileName == fileName &&
         other.fileSizeBytes == fileSizeBytes &&
-        other.createdAt == createdAt;
+        other.createdAt == createdAt &&
+        other.originalFilePath == originalFilePath &&
+        other.rotationQuarterTurns == rotationQuarterTurns;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, filePath, fileName, fileSizeBytes, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    filePath,
+    fileName,
+    fileSizeBytes,
+    createdAt,
+    originalFilePath,
+    rotationQuarterTurns,
+  );
 
   @override
   String toString() =>
-      'SelectedImage(id: $id, fileName: $fileName, size: $fileSizeBytes)';
+      'SelectedImage(id: $id, fileName: $fileName, rot: $rotationQuarterTurns)';
 }

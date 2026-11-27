@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/routing/app_router.dart';
+import '../../../services/documents/providers/document_providers.dart';
 import '../../../services/image/image_selection_provider.dart';
 import '../../../services/image/selected_image.dart';
 import '../../../services/ocr/ocr_script.dart';
@@ -14,7 +15,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/empty_state.dart';
 
-/// Preview workflow: review images, pick OCR script, extract text.
+/// Preview workflow: review pages, rotate, pick OCR mode, extract text.
 class ImagePreviewScreen extends ConsumerWidget {
   const ImagePreviewScreen({super.key});
 
@@ -37,6 +38,7 @@ class ImagePreviewScreen extends ConsumerWidget {
     final ocr = ref.read(ocrSessionProvider);
     if (ocr.isProcessing) return;
 
+    ref.read(documentSaveProvider.notifier).reset();
     await ref.read(ocrSessionProvider.notifier).extractText();
     if (!context.mounted) return;
 
@@ -57,6 +59,18 @@ class ImagePreviewScreen extends ConsumerWidget {
     }
   }
 
+  List<OcrScript> _scriptsForUi(AsyncValue<List<OcrScript>> scriptsAsync) {
+    final fromProvider = scriptsAsync.maybeWhen(
+      data: (scripts) => scripts,
+      orElse: () => const <OcrScript>[],
+    );
+    if (fromProvider.isNotEmpty) return fromProvider;
+    final platform = OcrScript.supportedOnCurrentPlatform();
+    if (platform.isNotEmpty) return platform;
+    // Desktop/widget-test fallback so chips remain visible.
+    return const [OcrScript.auto, OcrScript.latin, OcrScript.devanagari];
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(imageSelectionProvider);
@@ -65,16 +79,17 @@ class ImagePreviewScreen extends ConsumerWidget {
     final busy = state.isBusy || ocr.isProcessing;
     final active = state.activeImage;
     final scriptsAsync = ref.watch(supportedOcrScriptsProvider);
-    final selectableScripts = scriptsAsync.when(
-      data: (scripts) => scripts.isEmpty ? const [OcrScript.latin] : scripts,
-      loading: () => const [OcrScript.latin],
-      error: (_, _) => const [OcrScript.latin],
-    );
+    final selectableScripts = _scriptsForUi(scriptsAsync);
+    final activePageNumber = active == null
+        ? 0
+        : state.images.indexWhere((image) => image.id == active.id) + 1;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          state.hasImages ? '${state.images.length} selected' : 'Image preview',
+          state.hasImages
+              ? '${state.images.length} page${state.images.length == 1 ? '' : 's'}'
+              : 'Image preview',
         ),
         leading: Semantics(
           button: true,
@@ -109,7 +124,7 @@ class ImagePreviewScreen extends ConsumerWidget {
         ],
       ),
       body: SafeArea(
-        child: state.isBusy
+        child: state.isBusy && !state.hasImages
             ? const Center(child: CircularProgressIndicator())
             : !state.hasImages
             ? EmptyState(
@@ -128,15 +143,42 @@ class ImagePreviewScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (active != null) _PrimaryPreview(image: active),
+                          if (active != null)
+                            _PrimaryPreview(
+                              image: active,
+                              pageNumber: activePageNumber,
+                              pageCount: state.images.length,
+                              busy: busy,
+                              onRotateLeft: () => _runAction(
+                                context,
+                                ref,
+                                () => ref
+                                    .read(imageSelectionProvider.notifier)
+                                    .rotateActive(quarterTurnsDelta: -1),
+                              ),
+                              onRotateRight: () => _runAction(
+                                context,
+                                ref,
+                                () => ref
+                                    .read(imageSelectionProvider.notifier)
+                                    .rotateActive(quarterTurnsDelta: 1),
+                              ),
+                              onRemove: () => _runAction(
+                                context,
+                                ref,
+                                () async {
+                                  await ref
+                                      .read(imageSelectionProvider.notifier)
+                                      .removeImage(active.id);
+                                  return true;
+                                },
+                              ),
+                            ),
                           if (state.images.length > 1) ...[
                             const SizedBox(height: AppSpacing.lg),
-                            Text(
-                              'All images',
-                              style: theme.textTheme.titleMedium,
-                            ),
+                            Text('Pages', style: theme.textTheme.titleMedium),
                             const SizedBox(height: AppSpacing.sm),
-                            _ThumbnailGrid(
+                            _PageStrip(
                               images: state.images,
                               activeId: state.activeImageId,
                               onSelect: busy
@@ -150,45 +192,10 @@ class ImagePreviewScreen extends ConsumerWidget {
                                         .read(imageSelectionProvider.notifier)
                                         .removeImage(id),
                             ),
-                          ] else if (active != null) ...[
-                            const SizedBox(height: AppSpacing.md),
-                            AppCard(
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          active.fileName,
-                                          style: theme.textTheme.titleSmall,
-                                        ),
-                                        Text(
-                                          active.formattedSize,
-                                          style: theme.textTheme.bodySmall,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Remove image',
-                                    onPressed: busy
-                                        ? null
-                                        : () => ref
-                                              .read(
-                                                imageSelectionProvider.notifier,
-                                              )
-                                              .removeImage(active.id),
-                                    icon: const Icon(Icons.delete_outline),
-                                  ),
-                                ],
-                              ),
-                            ),
                           ],
                           const SizedBox(height: AppSpacing.lg),
                           Text(
-                            'Recognition script',
+                            'Recognition mode',
                             style: theme.textTheme.titleSmall,
                           ),
                           const SizedBox(height: AppSpacing.sm),
@@ -197,7 +204,7 @@ class ImagePreviewScreen extends ConsumerWidget {
                             runSpacing: AppSpacing.sm,
                             children: [
                               for (final script in selectableScripts)
-                                ChoiceChip(
+                                FilterChip(
                                   label: Text(script.label),
                                   selected: ocr.script == script,
                                   onSelected: busy
@@ -229,12 +236,13 @@ class ImagePreviewScreen extends ConsumerWidget {
                                   const SizedBox(height: AppSpacing.md),
                                   Text(
                                     ocr.totalCount > 1
-                                        ? 'Extracting text… image ${ocr.currentIndex} of ${ocr.totalCount}'
+                                        ? 'Extracting text… page ${ocr.currentIndex} of ${ocr.totalCount}'
                                         : 'Extracting text…',
                                     style: theme.textTheme.bodyMedium,
                                   ),
                                   Text(
-                                    'Completed ${ocr.completedCount} of ${ocr.totalCount}',
+                                    'Completed ${ocr.completedCount} of ${ocr.totalCount}. '
+                                    'Cancel finishes the current page, then stops.',
                                     style: theme.textTheme.bodySmall,
                                   ),
                                   const SizedBox(height: AppSpacing.sm),
@@ -280,7 +288,7 @@ class ImagePreviewScreen extends ConsumerWidget {
                                             .read(
                                               imageSelectionProvider.notifier,
                                             )
-                                            .captureFromCamera(),
+                                            .captureDocumentScan(),
                                       ),
                               ),
                             ),
@@ -337,15 +345,30 @@ class ImagePreviewScreen extends ConsumerWidget {
 }
 
 class _PrimaryPreview extends StatelessWidget {
-  const _PrimaryPreview({required this.image});
+  const _PrimaryPreview({
+    required this.image,
+    required this.pageNumber,
+    required this.pageCount,
+    required this.busy,
+    required this.onRotateLeft,
+    required this.onRotateRight,
+    required this.onRemove,
+  });
 
   final SelectedImage image;
+  final int pageNumber;
+  final int pageCount;
+  final bool busy;
+  final VoidCallback onRotateLeft;
+  final VoidCallback onRotateRight;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final file = File(image.filePath);
     final exists = file.existsSync();
+    final degrees = (image.rotationQuarterTurns % 4) * 90;
 
     return AppCard(
       padding: EdgeInsets.zero,
@@ -361,10 +384,13 @@ class _PrimaryPreview extends StatelessWidget {
               child: exists
                   ? Image.file(
                       file,
+                      key: ValueKey(
+                        '${image.filePath}:${image.rotationQuarterTurns}:${image.fileSizeBytes}',
+                      ),
                       fit: BoxFit.contain,
                       cacheWidth: 1200,
                       errorBuilder: (context, error, stackTrace) {
-                        return _MissingImagePlaceholder(
+                        return const _MissingImagePlaceholder(
                           message: 'Could not decode this image.',
                         );
                       },
@@ -376,25 +402,57 @@ class _PrimaryPreview extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(image.fileName, style: theme.textTheme.titleSmall),
-                      Text(
-                        image.formattedSize,
-                        style: theme.textTheme.bodySmall,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            pageCount > 1
+                                ? 'Page $pageNumber of $pageCount'
+                                : 'Page $pageNumber',
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          Text(
+                            degrees == 0
+                                ? image.formattedSize
+                                : '${image.formattedSize} · rotated $degrees°',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    IconButton(
+                      tooltip: 'Remove page',
+                      onPressed: busy ? null : onRemove,
+                      icon: const Icon(Icons.delete_outline),
+                    ),
+                  ],
                 ),
-                if (!exists)
-                  Icon(
-                    Icons.warning_amber_rounded,
-                    color: theme.colorScheme.error,
-                  ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: busy ? null : onRotateLeft,
+                        icon: const Icon(Icons.rotate_left),
+                        label: const Text('Rotate left'),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: busy ? null : onRotateRight,
+                        icon: const Icon(Icons.rotate_right),
+                        label: const Text('Rotate right'),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -404,8 +462,8 @@ class _PrimaryPreview extends StatelessWidget {
   }
 }
 
-class _ThumbnailGrid extends StatelessWidget {
-  const _ThumbnailGrid({
+class _PageStrip extends StatelessWidget {
+  const _PageStrip({
     required this.images,
     required this.activeId,
     required this.onSelect,
@@ -419,67 +477,82 @@ class _ThumbnailGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final crossAxisCount = constraints.maxWidth > 600 ? 4 : 3;
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: images.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            crossAxisSpacing: AppSpacing.sm,
-            mainAxisSpacing: AppSpacing.sm,
-          ),
-          itemBuilder: (context, index) {
-            final image = images[index];
-            final selected = image.id == activeId;
-            final file = File(image.filePath);
-            final exists = file.existsSync();
-
-            return Semantics(
-              button: true,
-              selected: selected,
-              label: '${image.fileName}, ${image.formattedSize}',
-              child: Material(
-                color: Theme.of(context).cardColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadii.md),
-                  side: BorderSide(
-                    color: selected
-                        ? Theme.of(context).colorScheme.secondary
-                        : Theme.of(context).colorScheme.outline,
-                    width: selected ? 2 : 1,
-                  ),
+    return SizedBox(
+      height: 112,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: images.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+        itemBuilder: (context, index) {
+          final image = images[index];
+          final selected = image.id == activeId;
+          final file = File(image.filePath);
+          final exists = file.existsSync();
+          return Semantics(
+            button: true,
+            selected: selected,
+            label: 'Page ${index + 1}',
+            child: Material(
+              color: Theme.of(context).cardColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadii.md),
+                side: BorderSide(
+                  color: selected
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.outline,
+                  width: selected ? 2 : 1,
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => onSelect(image.id),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => onSelect(image.id),
+                child: SizedBox(
+                  width: 96,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
                       exists
                           ? Image.file(
                               file,
+                              key: ValueKey(
+                                '${image.filePath}:${image.rotationQuarterTurns}',
+                              ),
                               fit: BoxFit.cover,
-                              cacheWidth: 320,
-                              errorBuilder: (context, error, stackTrace) {
-                                return const ColoredBox(
-                                  color: Color(0xFFE8EEF5),
-                                  child: Icon(Icons.broken_image_outlined),
-                                );
-                              },
+                              cacheWidth: 240,
                             )
                           : const ColoredBox(
                               color: Color(0xFFE8EEF5),
                               child: Icon(Icons.image_not_supported_outlined),
                             ),
                       Positioned(
-                        top: 2,
-                        right: 2,
+                        left: 6,
+                        bottom: 6,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Colors.black54,
+                            borderRadius: BorderRadius.circular(AppRadii.sm),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            child: Text(
+                              'Page ${index + 1}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 0,
+                        right: 0,
                         child: IconButton(
                           visualDensity: VisualDensity.compact,
-                          tooltip: 'Remove image',
+                          tooltip: 'Remove page ${index + 1}',
                           style: IconButton.styleFrom(
                             backgroundColor: Colors.black54,
                             foregroundColor: Colors.white,
@@ -492,10 +565,10 @@ class _ThumbnailGrid extends StatelessWidget {
                   ),
                 ),
               ),
-            );
-          },
-        );
-      },
+            ),
+          );
+        },
+      ),
     );
   }
 }

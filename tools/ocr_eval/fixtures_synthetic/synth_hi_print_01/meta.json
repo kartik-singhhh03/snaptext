@@ -1,0 +1,11 @@
+{
+  "id": "synth_hi_print_01",
+  "script": "printed_hindi",
+  "layout": "form",
+  "handwriting": false,
+  "fields": {
+    "name": "राम कुमार",
+    "date": "12/08/1998",
+    "phone": "9988776655"
+  }
+}

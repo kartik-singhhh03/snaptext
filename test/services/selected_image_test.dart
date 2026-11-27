@@ -41,5 +41,22 @@ void main() {
       expect(copy.id, '1');
       expect(copy.filePath, '/a.jpg');
     });
+
+    test('rotation fields round-trip in JSON', () {
+      final image = SelectedImage(
+        id: '1',
+        filePath: '/a_r90.jpg',
+        fileName: 'a_r90.jpg',
+        fileSizeBytes: 10,
+        createdAt: DateTime.utc(2026, 1, 1),
+        originalFilePath: '/a.jpg',
+        rotationQuarterTurns: 1,
+      );
+      final restored = SelectedImage.fromJson(image.toJson());
+      expect(restored.originalFilePath, '/a.jpg');
+      expect(restored.rotationQuarterTurns, 1);
+      expect(restored.isRotatedDerivative, isTrue);
+      expect(restored.sourcePath, '/a.jpg');
+    });
   });
 }

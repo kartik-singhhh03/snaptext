@@ -1,0 +1,10 @@
+# SnapText app-ads.txt EXAMPLE — do not deploy this file as production.
+# Replace pub-XXXXXXXXXXXXXXXX with your real AdMob publisher ID.
+# Generate the production file with:
+#   powershell -File scripts/generate_app_ads_txt.ps1 -PublisherId pub-################
+#
+# Production URL must be:
+#   https://YOUR-DOMAIN/app-ads.txt
+#
+# Google authorization record format (publisher ID is public advertising config):
+google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

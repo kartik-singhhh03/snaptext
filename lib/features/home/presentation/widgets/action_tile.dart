@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_constants.dart';
-import '../../../../shared/widgets/app_card.dart';
+import '../../../../core/theme/app_colors.dart';
 
-/// Large tappable action card used on the home screen.
+/// Home action row — primary (solid accent) or quiet bordered secondary.
 class ActionTile extends StatelessWidget {
   const ActionTile({
     super.key,
@@ -24,60 +24,81 @@ class ActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
-    return AppCard(
-      onTap: onTap,
-      semanticLabel: '$title. $subtitle',
-      padding: EdgeInsets.all(emphasized ? AppSpacing.lg : AppSpacing.md),
-      color: emphasized ? scheme.primary : null,
-      border: emphasized ? Border.all(color: Colors.transparent) : null,
-      child: Row(
-        children: [
-          Container(
-            width: emphasized ? 56 : 48,
-            height: emphasized ? 56 : 48,
-            decoration: BoxDecoration(
-              color: emphasized
-                  ? Colors.white.withValues(alpha: 0.16)
-                  : scheme.primaryContainer,
-              borderRadius: BorderRadius.circular(AppRadii.md),
-            ),
-            child: Icon(
-              icon,
-              color: emphasized ? Colors.white : scheme.primary,
-              size: emphasized ? 28 : 24,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final bg = emphasized
+        ? scheme.primary
+        : (isDark ? AppColors.darkSurface : AppColors.lightSurface);
+    final borderColor = emphasized
+        ? Colors.transparent
+        : (isDark ? AppColors.darkBorder : AppColors.lightBorder);
+    final titleColor = emphasized ? scheme.onPrimary : scheme.onSurface;
+    final subColor = emphasized
+        ? scheme.onPrimary.withValues(alpha: 0.85)
+        : scheme.onSurfaceVariant;
+    final iconBg = emphasized
+        ? scheme.onPrimary.withValues(alpha: 0.14)
+        : scheme.primaryContainer;
+    final iconColor = emphasized ? scheme.onPrimary : scheme.primary;
+
+    return Semantics(
+      button: true,
+      label: '$title. $subtitle',
+      child: Material(
+        color: bg,
+        elevation: AppElevation.none,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          side: BorderSide(color: borderColor),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.all(emphasized ? AppSpacing.lg : AppSpacing.md),
+            child: Row(
               children: [
-                Text(
-                  title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: emphasized ? Colors.white : null,
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: iconBg,
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
+                  ),
+                  child: Icon(icon, color: iconColor, size: 24),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: titleColor,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        subtitle,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: subColor,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  subtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: emphasized
-                        ? Colors.white.withValues(alpha: 0.82)
-                        : scheme.onSurfaceVariant,
-                  ),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 14,
+                  color: emphasized
+                      ? scheme.onPrimary.withValues(alpha: 0.8)
+                      : scheme.onSurfaceVariant,
                 ),
               ],
             ),
           ),
-          Icon(
-            Icons.chevron_right_rounded,
-            color: emphasized
-                ? Colors.white.withValues(alpha: 0.85)
-                : scheme.onSurfaceVariant,
-          ),
-        ],
+        ),
       ),
     );
   }

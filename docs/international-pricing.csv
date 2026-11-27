@@ -1,0 +1,5 @@
+market,currency,plan,amount,billing_period,notes
+international,USD,monthly,1.99,P1M,Default reference price for Play Console
+international,USD,annual,14.99,P1Y,Default reference price for Play Console
+india,INR,monthly,99,P1M,Explicit India override
+india,INR,annual,699,P1Y,Explicit India override

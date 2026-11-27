@@ -36,7 +36,7 @@ enum OcrStatus {
 class OcrSessionState {
   const OcrSessionState({
     this.status = OcrStatus.idle,
-    this.script = OcrScript.latin,
+    this.script = OcrScript.auto,
     this.results = const [],
     this.failedPaths = const [],
     this.activeResultIndex = 0,

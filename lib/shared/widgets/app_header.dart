@@ -35,7 +35,7 @@ class AppHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: theme.textTheme.headlineMedium),
+              Text(title, style: theme.textTheme.headlineSmall),
               if (subtitle case final subtitleText?) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(

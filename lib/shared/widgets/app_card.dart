@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 
-/// Rounded surface card with optional tap handling and subtle elevation.
+/// Flat bordered surface — prefer borders over elevation.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -35,8 +35,9 @@ class AppCard extends StatelessWidget {
 
     final content = Material(
       color: background,
-      elevation: AppElevation.low,
-      shadowColor: AppColors.navy.withValues(alpha: isDark ? 0.35 : 0.12),
+      elevation: AppElevation.none,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.lg),
         side: side,

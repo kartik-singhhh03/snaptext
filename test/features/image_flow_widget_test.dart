@@ -11,11 +11,14 @@ import 'package:snaptext/core/utils/theme_controller.dart';
 import 'package:snaptext/features/home/presentation/home_screen.dart';
 import 'package:snaptext/features/preview/presentation/image_preview_screen.dart';
 import 'package:snaptext/features/scanner/presentation/scanner_screen.dart';
+import 'package:snaptext/services/documents/providers/document_providers.dart';
 import 'package:snaptext/services/image/image_selection_provider.dart';
 import 'package:snaptext/services/image/image_storage_service.dart';
 import 'package:snaptext/services/image/selected_image.dart';
 
+import '../helpers/fake_document_repository.dart';
 import '../helpers/fake_image_selection_service.dart';
+import '../helpers/ads_test_overrides.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -45,14 +48,18 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...disableAdsOverrides(),
           sharedPreferencesProvider.overrideWithValue(prefs),
           imageSelectionServiceProvider.overrideWithValue(fakePicker),
           imageStorageServiceProvider.overrideWithValue(
             ImageStorageService(documentsDirectory: tempRoot),
           ),
+          documentRepositoryProvider.overrideWithValue(
+            FakeDocumentRepository(),
+          ),
           ...extra,
         ],
-        child: SnapTextApp(router: router, skipLostDataRecovery: true),
+        child: SnapTextApp(router: router, skipLostDataRecovery: true, skipAdBootstrap: true, skipSubscriptionBootstrap: true),
       ),
     );
     await tester.pump();
@@ -81,7 +88,7 @@ void main() {
     await pumpApp(tester, router: router);
 
     expect(find.byType(ScannerScreen), findsOneWidget);
-    expect(find.text('Take Photo'), findsOneWidget);
+    expect(find.text('Scan Document'), findsOneWidget);
     expect(find.text('Select From Gallery'), findsOneWidget);
     expect(find.text('Select Multiple Images'), findsOneWidget);
   });
@@ -111,9 +118,10 @@ void main() {
       ],
     );
 
-    expect(find.text('1 selected'), findsOneWidget);
-    expect(find.text('one.jpg'), findsWidgets);
-    expect(find.text('All images'), findsNothing);
+    expect(find.text('1 page'), findsOneWidget);
+    expect(find.text('Page 1'), findsWidgets);
+    expect(find.text('Rotate left'), findsOneWidget);
+    expect(find.text('Pages'), findsNothing);
     expect(find.textContaining('missing from storage'), findsOneWidget);
   });
 
@@ -144,9 +152,10 @@ void main() {
       ],
     );
 
-    expect(find.text('2 selected'), findsOneWidget);
-    expect(find.text('All images'), findsOneWidget);
-    expect(find.byTooltip('Remove image'), findsWidgets);
+    expect(find.text('2 pages'), findsOneWidget);
+    expect(find.text('Pages'), findsOneWidget);
+    expect(find.text('Page 1 of 2'), findsOneWidget);
+    expect(find.byTooltip('Remove page'), findsWidgets);
     // Mutation behaviour is covered by image_selection_controller_test.
   });
 
@@ -168,7 +177,7 @@ void main() {
       ],
     );
 
-    expect(find.text('1 selected'), findsOneWidget);
+    expect(find.text('1 page'), findsOneWidget);
     expect(find.byTooltip('Clear selection'), findsOneWidget);
   });
 

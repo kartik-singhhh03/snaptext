@@ -1,0 +1,12 @@
+SnapText brand artwork (logo mark, wordmark reference SVGs, generated PNGs)
+Copyright (c) 2026 SnapText project contributors.
+
+These original brand assets were created for the SnapText application.
+They are not derived from third-party logos or stock icon packs.
+
+Permission is granted to use these assets as part of the SnapText
+application and its distribution. Do not reuse as a trademark for
+unrelated products without permission.
+
+Third-party fonts used elsewhere in the project (Noto) remain under their
+respective SIL Open Font License files in assets/licenses/.

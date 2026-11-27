@@ -33,8 +33,10 @@ class ThemeController extends Notifier<ThemeMode> {
       case 'dark':
         return ThemeMode.dark;
       case 'system':
-      default:
         return ThemeMode.system;
+      default:
+        // Fresh installs default to warm light (Quiet Paper Studio).
+        return ThemeMode.light;
     }
   }
 
@@ -54,14 +56,18 @@ final themeControllerProvider = NotifierProvider<ThemeController, ThemeMode>(
   ThemeController.new,
 );
 
-/// Lightweight UI preference for OCR language selection (not wired to OCR yet).
+/// Preference for the preferred OCR script label (English / Hindi).
 class OcrLanguageController extends Notifier<String> {
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
   @override
   String build() {
-    return _prefs.getString(AppConstants.ocrLanguageKey) ??
-        AppConstants.ocrLanguages.first;
+    final stored = _prefs.getString(AppConstants.ocrLanguageKey);
+    if (stored != null && AppConstants.ocrLanguages.contains(stored)) {
+      return stored;
+    }
+    // Migrate unsupported legacy values (Chinese/Japanese/Korean, etc.).
+    return AppConstants.ocrLanguages.first;
   }
 
   Future<void> setLanguage(String language) async {

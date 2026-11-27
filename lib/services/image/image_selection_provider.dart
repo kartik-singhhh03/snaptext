@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -6,6 +7,8 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/utils/theme_controller.dart';
+import '../capture/document_capture_service.dart';
+import 'image_orientation_service.dart';
 import 'image_selection_service.dart';
 import 'image_storage_service.dart';
 import 'selected_image.dart';
@@ -82,6 +85,7 @@ class ImageSelectionController extends Notifier<ImageSelectionState> {
   ImageSelectionService get _picker => ref.read(imageSelectionServiceProvider);
   ImageStorageService get _storage => ref.read(imageStorageServiceProvider);
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
+  final ImageOrientationService _orientation = const ImageOrientationService();
 
   @override
   ImageSelectionState build() {
@@ -101,12 +105,24 @@ class ImageSelectionController extends Notifier<ImageSelectionState> {
     if (raw == null || raw.isEmpty) return const [];
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
-      return decoded
+      final restored = decoded
           .map(
             (item) =>
                 SelectedImage.fromJson(Map<String, Object?>.from(item as Map)),
           )
+          .where((image) => File(image.filePath).existsSync())
           .toList(growable: false);
+      if (restored.length != decoded.length) {
+        // Persist pruned list asynchronously without blocking build().
+        Future.microtask(() async {
+          if (!ref.mounted) return;
+          await _prefs.setString(
+            _prefsKey,
+            jsonEncode(restored.map((image) => image.toJson()).toList()),
+          );
+        });
+      }
+      return restored;
     } catch (_) {
       return const [];
     }
@@ -127,7 +143,61 @@ class ImageSelectionController extends Notifier<ImageSelectionState> {
       fileName: p.basename(path),
       fileSizeBytes: size,
       createdAt: DateTime.now().toUtc(),
+      originalFilePath: path,
+      rotationQuarterTurns: 0,
     );
+  }
+
+  /// Rotate the active image by ±1 quarter turn (90°). Original file is kept.
+  Future<bool> rotateActive({required int quarterTurnsDelta}) async {
+    if (state.isBusy) return false;
+    final active = state.activeImage;
+    if (active == null) return false;
+
+    state = state.copyWith(
+      status: ImageSelectionStatus.saving,
+      clearError: true,
+    );
+
+    try {
+      final nextTurns = ImageOrientationService.normalizeQuarterTurns(
+        active.rotationQuarterTurns + quarterTurnsDelta,
+      );
+      final working = await _orientation.writeRotatedWorkingCopy(
+        originalPath: active.sourcePath,
+        quarterTurns: nextTurns,
+        existingWorkingPath:
+            active.isRotatedDerivative ? active.filePath : null,
+      );
+      final size = await _storage.fileSizeBytes(working.path);
+      final updated = active.copyWith(
+        filePath: working.path,
+        fileName: p.basename(working.path),
+        fileSizeBytes: size,
+        originalFilePath: active.sourcePath,
+        rotationQuarterTurns: nextTurns,
+      );
+
+      final nextImages = [
+        for (final image in state.images)
+          if (image.id == active.id) updated else image,
+      ];
+
+      state = state.copyWith(
+        status: ImageSelectionStatus.selected,
+        images: nextImages,
+        activeImageId: updated.id,
+        clearError: true,
+      );
+      await _persist();
+      return true;
+    } catch (_) {
+      state = state.copyWith(
+        status: ImageSelectionStatus.error,
+        errorMessage: 'Could not rotate the image. Please try again.',
+      );
+      return false;
+    }
   }
 
   Future<bool> captureFromCamera() async {
@@ -139,6 +209,20 @@ class ImageSelectionController extends Notifier<ImageSelectionState> {
     );
 
     final result = await _picker.captureImageResult();
+    return _handlePickResult(result, replaceExisting: true);
+  }
+
+  /// Android Document Scanner when available; otherwise system camera.
+  Future<bool> captureDocumentScan({int pageLimit = 10}) async {
+    if (state.isBusy) return false;
+    state = state.copyWith(
+      status: ImageSelectionStatus.selecting,
+      clearError: true,
+      recoveredFromLostData: false,
+    );
+
+    final capture = DocumentCaptureService(imageSelection: _picker);
+    final result = await capture.captureDocumentPages(pageLimit: pageLimit);
     return _handlePickResult(result, replaceExisting: true);
   }
 
@@ -202,6 +286,7 @@ class ImageSelectionController extends Notifier<ImageSelectionState> {
     );
 
     try {
+      final previous = List<SelectedImage>.from(state.images);
       final saved = <SelectedImage>[];
       for (final file in files) {
         final image = await _persistFile(file);
@@ -230,6 +315,24 @@ class ImageSelectionController extends Notifier<ImageSelectionState> {
               ),
             ];
 
+      if (replaceExisting && previous.isNotEmpty) {
+        final keepPaths = <String>{
+          for (final image in nextImages) ...[
+            image.filePath,
+            image.sourcePath,
+          ],
+        };
+        for (final image in previous) {
+          if (!keepPaths.contains(image.filePath)) {
+            await _storage.deleteImage(image.filePath);
+          }
+          if (image.isRotatedDerivative &&
+              !keepPaths.contains(image.sourcePath)) {
+            await _storage.deleteImage(image.sourcePath);
+          }
+        }
+      }
+
       state = state.copyWith(
         status: ImageSelectionStatus.selected,
         images: nextImages,
@@ -241,7 +344,7 @@ class ImageSelectionController extends Notifier<ImageSelectionState> {
     } catch (error) {
       state = state.copyWith(
         status: ImageSelectionStatus.error,
-        errorMessage: 'Could not save images: $error',
+        errorMessage: 'Could not save the selected images. Please try again.',
       );
       return false;
     }
@@ -263,6 +366,9 @@ class ImageSelectionController extends Notifier<ImageSelectionState> {
     if (target == null) return;
 
     await _storage.deleteImage(target.filePath);
+    if (target.isRotatedDerivative) {
+      await _storage.deleteImage(target.sourcePath);
+    }
     final remaining = state.images
         .where((image) => image.id != id)
         .toList(growable: false);
@@ -289,6 +395,9 @@ class ImageSelectionController extends Notifier<ImageSelectionState> {
     if (deleteFiles) {
       for (final image in state.images) {
         await _storage.deleteImage(image.filePath);
+        if (image.isRotatedDerivative) {
+          await _storage.deleteImage(image.sourcePath);
+        }
       }
     }
     state = const ImageSelectionState();

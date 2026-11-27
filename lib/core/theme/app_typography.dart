@@ -2,12 +2,32 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
-/// Typography scale with clear hierarchy for a commercial utility feel.
+/// Phase 5E typography — Manrope UI + Instrument Serif accents.
 abstract final class AppTypography {
-  static const String fontFamily = 'Roboto';
+  static const String fontFamily = 'Manrope';
+  static const String editorialFamily = 'InstrumentSerif';
 
   static TextTheme lightTextTheme = _build(Brightness.light);
   static TextTheme darkTextTheme = _build(Brightness.dark);
+
+  /// Short editorial accent phrase (never for nav/buttons/Hindi).
+  static TextStyle editorialAccent({
+    required Brightness brightness,
+    double fontSize = 22,
+    Color? color,
+  }) {
+    final primary = brightness == Brightness.light
+        ? AppColors.textPrimaryLight
+        : AppColors.textPrimaryDark;
+    return TextStyle(
+      fontFamily: editorialFamily,
+      fontSize: fontSize,
+      fontStyle: FontStyle.italic,
+      fontWeight: FontWeight.w400,
+      height: 1.25,
+      color: color ?? primary,
+    );
+  }
 
   static TextTheme _build(Brightness brightness) {
     final primary = brightness == Brightness.light
@@ -20,7 +40,7 @@ abstract final class AppTypography {
     return TextTheme(
       displayLarge: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 40,
+        fontSize: 34,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.5,
         height: 1.15,
@@ -28,7 +48,7 @@ abstract final class AppTypography {
       ),
       displayMedium: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 32,
+        fontSize: 28,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
         height: 1.2,
@@ -36,15 +56,15 @@ abstract final class AppTypography {
       ),
       headlineLarge: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 28,
+        fontSize: 24,
         fontWeight: FontWeight.w700,
         height: 1.25,
         color: primary,
       ),
       headlineMedium: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 22,
-        fontWeight: FontWeight.w600,
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
         height: 1.3,
         color: primary,
       ),
@@ -57,21 +77,21 @@ abstract final class AppTypography {
       ),
       titleLarge: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 18,
+        fontSize: 17,
         fontWeight: FontWeight.w600,
         height: 1.35,
         color: primary,
       ),
       titleMedium: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 16,
+        fontSize: 15,
         fontWeight: FontWeight.w600,
         height: 1.35,
         color: primary,
       ),
       titleSmall: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: FontWeight.w600,
         height: 1.35,
         color: primary,
@@ -80,7 +100,7 @@ abstract final class AppTypography {
         fontFamily: fontFamily,
         fontSize: 16,
         fontWeight: FontWeight.w400,
-        height: 1.5,
+        height: 1.55,
         color: primary,
       ),
       bodyMedium: TextStyle(
@@ -101,15 +121,15 @@ abstract final class AppTypography {
         fontFamily: fontFamily,
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        letterSpacing: 0.1,
+        letterSpacing: 0.05,
         height: 1.3,
         color: primary,
       ),
       labelMedium: TextStyle(
         fontFamily: fontFamily,
         fontSize: 12,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.2,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0.1,
         height: 1.3,
         color: secondary,
       ),
@@ -117,7 +137,7 @@ abstract final class AppTypography {
         fontFamily: fontFamily,
         fontSize: 11,
         fontWeight: FontWeight.w500,
-        letterSpacing: 0.3,
+        letterSpacing: 0.15,
         height: 1.3,
         color: secondary,
       ),

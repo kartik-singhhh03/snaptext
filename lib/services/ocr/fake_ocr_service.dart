@@ -12,7 +12,11 @@ import 'ocr_service.dart';
 /// Deterministic OCR double for unit and widget tests.
 class FakeOcrService implements OcrService {
   FakeOcrService({
-    this.supported = const [OcrScript.latin, OcrScript.devanagari],
+    this.supported = const [
+      OcrScript.auto,
+      OcrScript.latin,
+      OcrScript.devanagari,
+    ],
     this.responses = const {},
     this.delay = Duration.zero,
     this.throwOnPath,

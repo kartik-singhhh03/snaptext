@@ -1,0 +1,39 @@
+import type { Metadata } from 'next';
+import { PricingToggle } from '@/components/PricingToggle';
+import { absoluteUrl } from '@/lib/site';
+
+export const metadata: Metadata = {
+  title: 'Pricing',
+  description:
+    'SnapText Pro reference pricing: USD international and INR India. Purchases are completed in Google Play.',
+  alternates: absoluteUrl('/pricing/')
+    ? { canonical: absoluteUrl('/pricing/') }
+    : undefined,
+};
+
+export default function PricingPage() {
+  return (
+    <section className="section">
+      <div className="wrap prose">
+        <nav className="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a> / Pricing
+        </nav>
+        <h1>SnapText Pro pricing</h1>
+        <p>
+          One subscription product with monthly and annual plans. Both unlock
+          the same entitlement: an ad-free Home experience while Pro is active.
+        </p>
+        <PricingToggle />
+        <h2>What Pro includes today</h2>
+        <ul>
+          <li>Removal of the Home-screen native advertisement</li>
+        </ul>
+        <p className="muted">
+          Basic scanning, OCR, editing, history, and standard exports remain
+          free. Do not expect website checkout — billing is Google Play only for
+          the Android app.
+        </p>
+      </div>
+    </section>
+  );
+}

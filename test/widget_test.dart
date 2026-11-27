@@ -9,10 +9,13 @@ import 'package:snaptext/app.dart';
 import 'package:snaptext/core/constants/app_constants.dart';
 import 'package:snaptext/core/routing/app_router.dart';
 import 'package:snaptext/core/utils/theme_controller.dart';
+import 'package:snaptext/services/documents/providers/document_providers.dart';
 import 'package:snaptext/services/image/image_selection_provider.dart';
 import 'package:snaptext/services/image/image_storage_service.dart';
 
+import 'helpers/fake_document_repository.dart';
 import 'helpers/fake_image_selection_service.dart';
+import 'helpers/ads_test_overrides.dart';
 
 Future<SharedPreferences> _mockPrefs({
   Map<String, Object> values = const {},
@@ -25,18 +28,26 @@ Widget _wrapApp({
   required SharedPreferences prefs,
   GoRouter? router,
   Directory? storageDir,
+  FakeDocumentRepository? documents,
 }) {
   final fakePicker = FakeImageSelectionService();
+  final docs = documents ?? FakeDocumentRepository();
   return ProviderScope(
     overrides: [
+      ...disableAdsOverrides(),
       sharedPreferencesProvider.overrideWithValue(prefs),
       imageSelectionServiceProvider.overrideWithValue(fakePicker),
+      documentRepositoryProvider.overrideWithValue(docs),
       if (storageDir != null)
         imageStorageServiceProvider.overrideWithValue(
           ImageStorageService(documentsDirectory: storageDir),
         ),
     ],
-    child: SnapTextApp(router: router, skipLostDataRecovery: true),
+    child: SnapTextApp(
+      router: router,
+      skipLostDataRecovery: true,
+      skipAdBootstrap: true, skipSubscriptionBootstrap: true,
+    ),
   );
 }
 
@@ -64,7 +75,7 @@ void main() {
     await tester.pumpWidget(_wrapApp(prefs: prefs, storageDir: tempRoot));
     await tester.pumpAndSettle();
 
-    expect(find.text(AppConstants.appName), findsWidgets);
+    expect(find.bySemanticsLabel(AppConstants.appName), findsWidgets);
   });
 
   testWidgets('2. Home screen renders', (tester) async {
@@ -75,7 +86,10 @@ void main() {
     expect(find.text(AppConstants.greeting), findsOneWidget);
     expect(find.text('Scan Document'), findsOneWidget);
     expect(find.text('Import Image'), findsOneWidget);
-    expect(find.text('Your scans will appear here.'), findsOneWidget);
+    expect(
+      find.text('Saved documents from Scan or Import appear here.'),
+      findsOneWidget,
+    );
     expect(find.text('SnapText Pro'), findsOneWidget);
   });
 
@@ -87,8 +101,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Scan your document'), findsOneWidget);
-    expect(find.text('Take Photo'), findsOneWidget);
+    expect(find.text('Capture or import'), findsOneWidget);
+    expect(find.text('Scan Document'), findsOneWidget);
+    expect(find.text('System Camera'), findsOneWidget);
     expect(find.text('Select From Gallery'), findsOneWidget);
     expect(find.text('Select Multiple Images'), findsOneWidget);
   });
@@ -102,7 +117,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No history yet'), findsOneWidget);
-    expect(find.text('Search scans'), findsOneWidget);
+    expect(find.text('Search title or content'), findsOneWidget);
   });
 
   testWidgets('5. Settings route opens', (tester) async {
@@ -138,10 +153,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('SnapText Premium Lifetime'), findsOneWidget);
-    expect(find.text('Upgrade'), findsOneWidget);
-    expect(find.text('Restore purchase'), findsOneWidget);
-    expect(find.textContaining('actual price will come'), findsOneWidget);
+    expect(find.text('SnapText Pro'), findsWidgets);
+    expect(find.text('Restore purchases'), findsOneWidget);
+    expect(find.text('Manage subscription'), findsOneWidget);
   });
 
   testWidgets('7. Theme preference can be changed', (tester) async {
@@ -161,7 +175,10 @@ void main() {
   testWidgets('8. Theme preference persists', (tester) async {
     final prefs = await _mockPrefs();
     final container = ProviderContainer(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [
+        ...disableAdsOverrides(),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+      ],
     );
     addTearDown(container.dispose);
 
@@ -171,7 +188,10 @@ void main() {
     expect(prefs.getString(AppConstants.themePreferenceKey), 'light');
 
     final relaunch = ProviderContainer(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [
+        ...disableAdsOverrides(),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+      ],
     );
     addTearDown(relaunch.dispose);
 

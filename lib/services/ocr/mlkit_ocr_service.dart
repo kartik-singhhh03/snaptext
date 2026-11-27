@@ -4,9 +4,12 @@ import 'dart:io';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
 import 'ocr_block.dart';
+import 'ocr_element.dart';
 import 'ocr_exception.dart';
 import 'ocr_line.dart';
+import 'ocr_reading_order.dart';
 import 'ocr_result.dart';
+import 'ocr_result_merger.dart';
 import 'ocr_script.dart';
 import 'ocr_service.dart';
 
@@ -31,17 +34,44 @@ class MlKitOcrService implements OcrService {
     _tail = gate.future;
 
     return previous
-        .then((_) => _recognizeLocked(imagePath, script))
+        .then((_) => _recognizeEntry(imagePath, script))
         .whenComplete(() {
           if (!gate.isCompleted) gate.complete();
         });
   }
 
-  Future<OcrResult> _recognizeLocked(String imagePath, OcrScript script) async {
+  Future<OcrResult> _recognizeEntry(String imagePath, OcrScript script) async {
     if (!script.isSupportedOnCurrentPlatform) {
       throw OcrUnsupportedScriptException(script.label);
     }
 
+    if (script == OcrScript.auto) {
+      if (Platform.isIOS) {
+        final latinOnly = await _recognizeLocked(imagePath, OcrScript.latin);
+        return OcrResult(
+          id: latinOnly.id,
+          sourceImagePath: latinOnly.sourceImagePath,
+          fullText: latinOnly.fullText,
+          script: OcrScript.auto,
+          processedAt: latinOnly.processedAt,
+          blocks: latinOnly.blocks,
+        );
+      }
+
+      final latin = await _recognizeLocked(imagePath, OcrScript.latin);
+      final devanagari =
+          await _recognizeLocked(imagePath, OcrScript.devanagari);
+      return OcrResultMerger.merge(
+        latin: latin,
+        devanagari: devanagari,
+        sourceImagePath: imagePath,
+      );
+    }
+
+    return _recognizeLocked(imagePath, script);
+  }
+
+  Future<OcrResult> _recognizeLocked(String imagePath, OcrScript script) async {
     final file = File(imagePath);
     if (!await file.exists()) {
       throw OcrMissingFileException(imagePath);
@@ -63,7 +93,7 @@ class MlKitOcrService implements OcrService {
     }
 
     final blocks = recognized.blocks.map(_mapBlock).toList(growable: false);
-    final fullText = _preserveReadingOrder(recognized);
+    final fullText = OcrReadingOrder.fromBlocks(blocks);
 
     return OcrResult(
       id: 'ocr_${DateTime.now().microsecondsSinceEpoch}',
@@ -123,19 +153,18 @@ class MlKitOcrService implements OcrService {
       recognizedLanguages: List.unmodifiable(line.recognizedLanguages),
       confidence: line.confidence,
       angle: line.angle,
+      elements: line.elements.map(_mapElement).toList(growable: false),
     );
   }
 
-  /// Prefer ML Kit's assembled text; fall back to block/line join preserving breaks.
-  String _preserveReadingOrder(RecognizedText recognized) {
-    final text = recognized.text;
-    if (text.isNotEmpty) return text;
-    if (recognized.blocks.isEmpty) return '';
-    return recognized.blocks
-        .map((block) {
-          if (block.text.isNotEmpty) return block.text;
-          return block.lines.map((line) => line.text).join('\n');
-        })
-        .join('\n\n');
+  OcrElement _mapElement(TextElement element) {
+    return OcrElement(
+      text: element.text,
+      boundingBox: element.boundingBox,
+      cornerPoints: List.unmodifiable(element.cornerPoints),
+      recognizedLanguages: List.unmodifiable(element.recognizedLanguages),
+      confidence: element.confidence,
+      angle: element.angle,
+    );
   }
 }

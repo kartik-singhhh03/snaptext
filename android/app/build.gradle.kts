@@ -1,8 +1,38 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+val hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+
+// AdMob App ID for AndroidManifest APPLICATION_ID (not a secret).
+// Debug always uses Google's sample App ID. Release reads android/ads.properties.
+val googleSampleAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+val adsProperties = Properties()
+val adsPropertiesFile = rootProject.file("ads.properties")
+val hasAdsProperties = adsPropertiesFile.exists()
+if (hasAdsProperties) {
+    adsProperties.load(FileInputStream(adsPropertiesFile))
+}
+val releaseAdmobAppId = (adsProperties["admobAppId"] as String?)?.trim().orEmpty()
+val releaseAdmobAppIdIsSample =
+    releaseAdmobAppId.contains("3940256099942544")
+val effectiveReleaseAdmobAppId =
+    if (releaseAdmobAppId.isNotEmpty() && !releaseAdmobAppIdIsSample) {
+        releaseAdmobAppId
+    } else {
+        // Compile-safe placeholder only. Dart-side ads stay disabled without
+        // real --dart-define production IDs. Do not ship this to Play with ads.
+        googleSampleAdmobAppId
+    }
 
 android {
     namespace = "com.snaptext.snaptext"
@@ -15,25 +45,41 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.snaptext.snaptext"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["admobAppId"] = googleSampleAdmobAppId
+    }
+
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders["admobAppId"] = googleSampleAdmobAppId
+        }
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Production releases require android/key.properties + upload keystore.
+            // Do not fall back to debug signing for Play Store artifacts.
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+            manifestPlaceholders["admobAppId"] = effectiveReleaseAdmobAppId
+            // Keep Flutter/AGP minify defaults; supply minimal ML Kit dontwarn/keep rules.
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
@@ -49,6 +95,25 @@ flutter {
 }
 
 dependencies {
-    // Bundled Devanagari OCR model for first-use offline recognition (ML Kit v2).
     implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+}
+
+gradle.taskGraph.whenReady {
+    val runningRelease = allTasks.any { task ->
+        val n = task.name
+        n.contains("Release", ignoreCase = false) &&
+            (n.startsWith("assemble") ||
+                n.startsWith("bundle") ||
+                n.contains("minify") ||
+                n.contains("package") ||
+                n.contains("shrink"))
+    }
+    if (runningRelease && !hasReleaseKeystore) {
+        throw GradleException(
+            "Release signing is not configured. Create an upload keystore, " +
+                "copy android/key.properties.example to android/key.properties, " +
+                "and fill in local values. See docs/RELEASE_SIGNING_GUIDE.md. " +
+                "Debug signing will not be used for release artifacts.",
+        )
+    }
 }

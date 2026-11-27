@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="SnapText concept A">
+  <!-- Scan-frame corners only: maximum simplicity -->
+  <g fill="none" stroke="#315FA8" stroke-width="6" stroke-linecap="square">
+    <path d="M28 40 V28 H40"/>
+    <path d="M80 40 V28 H68"/>
+    <path d="M28 68 V80 H40"/>
+    <path d="M80 68 V80 H68"/>
+  </g>
+</svg>

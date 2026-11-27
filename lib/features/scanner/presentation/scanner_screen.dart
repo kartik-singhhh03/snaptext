@@ -7,12 +7,24 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/theme_controller.dart';
 import '../../../services/image/image_selection_provider.dart';
+import '../../../services/ocr/ocr_script.dart';
+import '../../../services/ocr/ocr_service_provider.dart';
 import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/app_card.dart';
 
-/// Scanner screen with working camera/gallery actions (OCR in Phase 3).
+/// Scanner — capture-focused layout (camera via system picker; no fake live preview).
 class ScannerScreen extends ConsumerWidget {
   const ScannerScreen({super.key});
+
+  OcrScript _scriptForLanguage(String language) {
+    switch (language) {
+      case 'Hindi':
+        return OcrScript.devanagari;
+      case 'English':
+        return OcrScript.latin;
+      default:
+        return OcrScript.auto;
+    }
+  }
 
   Future<void> _handleSelection(
     BuildContext context,
@@ -40,7 +52,6 @@ class ScannerScreen extends ConsumerWidget {
       return;
     }
 
-    // Cancellation: return gracefully to Home.
     if (context.canPop()) {
       context.pop();
     } else {
@@ -53,6 +64,12 @@ class ScannerScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final language = ref.watch(ocrLanguageProvider);
     final busy = ref.watch(imageSelectionProvider.select((s) => s.isBusy));
+    final resolvedLanguage = AppConstants.ocrLanguages.contains(language)
+        ? language
+        : AppConstants.ocrLanguages.first;
+    final isDark = theme.brightness == Brightness.dark;
+    final media = MediaQuery.sizeOf(context);
+    final stageHeight = (media.height * 0.34).clamp(160.0, 280.0);
 
     return Scaffold(
       appBar: AppBar(
@@ -77,177 +94,174 @@ class ScannerScreen extends ConsumerWidget {
       body: SafeArea(
         child: Stack(
           children: [
-            SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppCard(
-                    color: theme.colorScheme.primaryContainer.withValues(
-                      alpha: 0.45,
+            ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+              children: [
+                SizedBox(
+                  height: stageHeight,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppColors.darkSurface
+                          : AppColors.lightSurface,
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
+                      border: Border.all(
+                        color: isDark
+                            ? AppColors.darkBorder
+                            : AppColors.lightBorder,
+                      ),
                     ),
-                    child: Column(
-                      children: [
-                        Container(
-                          width: 120,
-                          height: 120,
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surface,
-                            borderRadius: BorderRadius.circular(AppRadii.xl),
-                            border: Border.all(
-                              color: theme.colorScheme.outline,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 420),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.document_scanner_outlined,
+                                  size: 40,
+                                  color: theme.colorScheme.primary,
+                                ),
+                                const SizedBox(height: AppSpacing.md),
+                                Text(
+                                  'Capture or import',
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.headlineSmall,
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                                Text(
+                                  'Opens the system camera or gallery picker. '
+                                  'There is no in-app live preview. OCR stays offline.',
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          child: Icon(
-                            Icons.document_scanner_outlined,
-                            size: 56,
-                            color: theme.colorScheme.primary,
-                          ),
                         ),
-                        const SizedBox(height: AppSpacing.lg),
-                        Text(
-                          'Scan your document',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          'Capture with the camera or import from your gallery. '
-                          'Text extraction arrives in the next phase.',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('OCR language', style: theme.textTheme.titleSmall),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          'Language selection UI only — OCR engines are not installed yet.',
-                          style: theme.textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        DropdownButtonFormField<String>(
-                          // ignore: deprecated_member_use
-                          value: language,
-                          decoration: const InputDecoration(
-                            prefixIcon: Icon(Icons.translate_outlined),
-                          ),
-                          items: AppConstants.ocrLanguages
-                              .map(
-                                (lang) => DropdownMenuItem(
-                                  value: lang,
-                                  child: Text(lang),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: busy
-                              ? null
-                              : (value) {
-                                  if (value != null) {
-                                    ref
-                                        .read(ocrLanguageProvider.notifier)
-                                        .setLanguage(value);
-                                  }
-                                },
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  AppButton(
-                    expanded: true,
-                    icon: Icons.photo_camera_outlined,
-                    label: 'Take Photo',
-                    onPressed: busy
-                        ? null
-                        : () => _handleSelection(
-                            context,
-                            ref,
-                            action: () => ref
-                                .read(imageSelectionProvider.notifier)
-                                .captureFromCamera(),
-                          ),
-                    semanticLabel: 'Take photo with camera',
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppButton(
-                    expanded: true,
-                    variant: AppButtonVariant.outline,
-                    icon: Icons.photo_library_outlined,
-                    label: 'Select From Gallery',
-                    onPressed: busy
-                        ? null
-                        : () => _handleSelection(
-                            context,
-                            ref,
-                            action: () => ref
-                                .read(imageSelectionProvider.notifier)
-                                .importSingleImage(),
-                          ),
-                    semanticLabel: 'Select a single image from gallery',
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppButton(
-                    expanded: true,
-                    variant: AppButtonVariant.outline,
-                    icon: Icons.collections_outlined,
-                    label: 'Select Multiple Images',
-                    onPressed: busy
-                        ? null
-                        : () => _handleSelection(
-                            context,
-                            ref,
-                            action: () => ref
-                                .read(imageSelectionProvider.notifier)
-                                .importMultipleImages(),
-                          ),
-                    semanticLabel: 'Select multiple images from gallery',
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      color: AppColors.accentMuted.withValues(
-                        alpha: theme.brightness == Brightness.dark ? 0.15 : 1,
                       ),
-                      borderRadius: BorderRadius.circular(AppRadii.md),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.info_outline,
-                          color: theme.colorScheme.secondary,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            'Images are saved privately on this device. '
-                            'OCR text extraction is not enabled in this phase.',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text('OCR mode', style: theme.textTheme.titleSmall),
+                const SizedBox(height: AppSpacing.xs),
+                DropdownButtonFormField<String>(
+                  // ignore: deprecated_member_use
+                  value: resolvedLanguage,
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.translate_outlined),
+                  ),
+                  items: AppConstants.ocrLanguages
+                      .map(
+                        (lang) => DropdownMenuItem(
+                          value: lang,
+                          child: Text(lang),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: busy
+                      ? null
+                      : (value) {
+                          if (value == null) return;
+                          ref
+                              .read(ocrLanguageProvider.notifier)
+                              .setLanguage(value);
+                          ref
+                              .read(ocrSessionProvider.notifier)
+                              .setScript(_scriptForLanguage(value));
+                        },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  expanded: true,
+                  icon: Icons.document_scanner_outlined,
+                  label: 'Scan Document',
+                  onPressed: busy
+                      ? null
+                      : () => _handleSelection(
+                          context,
+                          ref,
+                          action: () => ref
+                              .read(imageSelectionProvider.notifier)
+                              .captureDocumentScan(),
+                        ),
+                  semanticLabel: 'Scan document with edge detection when available',
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppButton(
+                  expanded: true,
+                  variant: AppButtonVariant.outline,
+                  icon: Icons.photo_camera_outlined,
+                  label: 'System Camera',
+                  onPressed: busy
+                      ? null
+                      : () => _handleSelection(
+                          context,
+                          ref,
+                          action: () => ref
+                              .read(imageSelectionProvider.notifier)
+                              .captureFromCamera(),
+                        ),
+                  semanticLabel: 'Take photo with system camera',
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppButton(
+                  expanded: true,
+                  variant: AppButtonVariant.outline,
+                  icon: Icons.photo_library_outlined,
+                  label: 'Select From Gallery',
+                  onPressed: busy
+                      ? null
+                      : () => _handleSelection(
+                          context,
+                          ref,
+                          action: () => ref
+                              .read(imageSelectionProvider.notifier)
+                              .importSingleImage(),
+                        ),
+                  semanticLabel: 'Select a single image from gallery',
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppButton(
+                  expanded: true,
+                  variant: AppButtonVariant.outline,
+                  icon: Icons.collections_outlined,
+                  label: 'Select Multiple Images',
+                  onPressed: busy
+                      ? null
+                      : () => _handleSelection(
+                          context,
+                          ref,
+                          action: () => ref
+                              .read(imageSelectionProvider.notifier)
+                              .importMultipleImages(),
+                        ),
+                  semanticLabel: 'Select multiple images from gallery',
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Images and recognition stay on this device. SnapText does not upload scans for OCR.',
+                  style: theme.textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
             if (busy)
-              const ColoredBox(
-                color: Color(0x66000000),
-                child: Center(child: CircularProgressIndicator()),
+              ColoredBox(
+                color: Colors.black.withValues(alpha: 0.28),
+                child: const Center(child: CircularProgressIndicator()),
               ),
           ],
         ),

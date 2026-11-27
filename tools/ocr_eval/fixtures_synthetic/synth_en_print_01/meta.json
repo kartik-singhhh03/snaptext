@@ -1,0 +1,12 @@
+{
+  "id": "synth_en_print_01",
+  "script": "printed_english",
+  "layout": "fields",
+  "handwriting": false,
+  "fields": {
+    "invoice": "48219",
+    "amount": "1,250.00",
+    "date": "2026-03-15",
+    "phone": "9876543210"
+  }
+}
