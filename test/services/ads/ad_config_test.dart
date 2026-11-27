@@ -23,5 +23,9 @@ void main() {
     test('max ad content rating is general audience G', () {
       expect(AdConfig.maxAdContentRating, 'G');
     });
+
+    test('Home native placement name is documented for AdMob console', () {
+      expect(AdConfig.homeNativePlacementName, 'Home_Native_Ad');
+    });
   });
 }

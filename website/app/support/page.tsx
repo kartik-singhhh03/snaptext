@@ -16,23 +16,21 @@ export default function SupportPage() {
         <h1>Support</h1>
         <p>
           For help with scanning, recognition, export, advertisements, or
-          SnapText Pro, contact the publisher once a support address is
-          configured.
+          SnapText Pro, email the publisher.
         </p>
-        {supportEmail ? (
-          <p>
-            Email <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
-          </p>
-        ) : (
-          <p className="note">
-            No public support email is configured yet. Set{' '}
-            <code>NEXT_PUBLIC_SUPPORT_EMAIL</code> before launch.
-          </p>
-        )}
+        <p>
+          Email <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
+        </p>
+        <h2>Policies</h2>
+        <p>
+          Read the <a href="/privacy/">Privacy Policy</a> and{' '}
+          <a href="/terms/">Terms of Use</a>.
+        </p>
         <h2>Manage or cancel Pro</h2>
         <p>
           Subscriptions are managed in Google Play (Subscriptions). The app
-          cannot cancel billing itself.
+          cannot cancel billing itself. Use Manage subscription in SnapText or
+          open Google Play → Payments &amp; subscriptions.
         </p>
       </div>
     </section>

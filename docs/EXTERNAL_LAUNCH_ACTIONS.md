@@ -35,14 +35,15 @@ Payment: Play developer fee (if not already)
 2. RevenueCat products, entitlement `pro`, offering `default`
 3. Public SDK key via dart-define
 4. Service account JSON uploaded **only** in RevenueCat
-Local: `docs/PHASE6C_REVENUECAT_SETUP.md`, `docs/INTERNATIONAL_PRICING_MATRIX.md`
+Local: `docs/PHASE9_MONETIZATION_READINESS.md`, `docs/PHASE6C_REVENUECAT_SETUP.md`, `docs/INTERNATIONAL_PRICING_MATRIX.md`
 
 ## G–H. AdMob + UMP
 
-1. Real App ID + native unit
+1. Real App ID + native unit named **`Home_Native_Ad`**
 2. `ads.properties` + dart-defines
 3. Publish UMP privacy message
-Local: `docs/PHASE6B_ADMOB_SETUP.md`
+4. Generate/deploy `https://snaptext-xi.vercel.app/app-ads.txt`
+Local: `docs/PHASE9_MONETIZATION_READINESS.md`, `docs/PHASE6B_ADMOB_SETUP.md`, `docs/ADMOB_APP_ADS_TXT_SETUP.md`
 
 ## I–K. Privacy, Terms, audience, Data Safety
 

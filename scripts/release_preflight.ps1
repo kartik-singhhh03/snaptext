@@ -302,6 +302,23 @@ if (Test-Path "$ProjectRoot\docs\ADMOB_APP_ADS_TXT_SETUP.md") {
   Add-Result 'WARN' 'app-ads.txt docs' 'missing'
 }
 
+# Phase 9 monetization readiness docs + placement contract
+if (Test-Path "$ProjectRoot\docs\PHASE9_MONETIZATION_READINESS.md") {
+  Add-Result 'PASS' 'Phase 9 monetization docs' 'docs/PHASE9_MONETIZATION_READINESS.md present'
+} else {
+  Add-Result 'WARN' 'Phase 9 monetization docs' 'missing'
+}
+if ($ad -match 'Home_Native_Ad' -and $ad -match 'homeNativePlacementName') {
+  Add-Result 'PASS' 'Home native placement name' 'Home_Native_Ad documented in AdConfig'
+} else {
+  Add-Result 'WARN' 'Home native placement name' 'review ad_config.dart for Home_Native_Ad'
+}
+if ($sub -match 'snaptext_pro' -and $sub -match 'proEntitlementId' -and $sub -match '\$rc_monthly') {
+  Add-Result 'PASS' 'Subscription product IDs' 'snaptext_pro / pro / rc packages present'
+} else {
+  Add-Result 'WARN' 'Subscription product IDs' 'review subscription_config.dart'
+}
+
 $adsPath = "$ProjectRoot\website\public\app-ads.txt"
 if (Test-Path $adsPath) {
   $adsBody = Get-Content $adsPath -Raw

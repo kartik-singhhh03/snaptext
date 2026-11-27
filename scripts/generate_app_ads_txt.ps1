@@ -42,11 +42,11 @@ $line = "google.com, $id, DIRECT, $certAuthorityId"
 
 @(
   '# SnapText app-ads.txt — public AdMob authorization (not a secret).'
-  '# Hosted at https://YOUR-DOMAIN/app-ads.txt after deploy.'
+  '# Production URL: https://snaptext-xi.vercel.app/app-ads.txt'
   $line
 ) | Set-Content -Path $outFile -Encoding utf8
 
 Write-Host "Wrote: $outFile" -ForegroundColor Green
 Write-Host "Record: $line"
-Write-Host "After deploy, verify: https://YOUR-DOMAIN/app-ads.txt"
+Write-Host "After deploy, verify: https://snaptext-xi.vercel.app/app-ads.txt"
 Write-Host "Do not commit until the publisher ID is confirmed correct."

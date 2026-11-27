@@ -8,8 +8,25 @@ export const brand = {
 /** Empty string means preview / not configured — do not invent a domain. */
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, '');
 
-export const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || '';
+/**
+ * Public support mailbox for Play / AdMob / site contact.
+ * Override with NEXT_PUBLIC_SUPPORT_EMAIL when a different address is preferred.
+ */
+export const defaultSupportEmail = 'kartiksingh37193@gmail.com';
+
+export const supportEmail =
+  process.env.NEXT_PUBLIC_SUPPORT_EMAIL || defaultSupportEmail;
 export const playStoreUrl = process.env.NEXT_PUBLIC_PLAY_STORE_URL || '';
+
+/** ISO date for Privacy / Terms “last updated” lines. */
+export const legalLastUpdated = '27 November 2026';
+
+/**
+ * Optional legal entity name for Play Console / contracts.
+ * Leave empty until the publisher’s formal name is confirmed — do not invent one.
+ */
+export const publisherLegalName =
+  process.env.NEXT_PUBLIC_PUBLISHER_LEGAL_NAME || '';
 
 export const isProductionSite = siteUrl.startsWith('https://');
 

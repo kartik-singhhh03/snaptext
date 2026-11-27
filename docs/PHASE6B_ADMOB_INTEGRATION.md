@@ -37,10 +37,11 @@ Not shown: Scanner, Preview, OCR, Verify, Editor, Export, History, Settings body
 Consent or ad load failure → hide placement; no blank hole; no crash; no tight retry loop.
 Core OCR and documents remain usable offline.
 
-## Future Pro
+## Pro entitlement (Phase 6C+)
 
-`proEntitlementProvider` is always `false` in 6B. When Phase 6C adds a real
-entitlement, Home ads hide via `homeAdPlacementEnabledProvider`.
+Home ads hide via `homeAdPlacementEnabledProvider` when SnapText Pro is
+`active`, and while entitlement is `loading` / `unknown`. See
+`docs/PHASE6C_SUBSCRIPTIONS.md` and `docs/PHASE9_MONETIZATION_READINESS.md`.
 
 ## Direct sponsorships
 

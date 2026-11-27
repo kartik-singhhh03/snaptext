@@ -14,13 +14,19 @@ Serve the file at the **root** of the website linked from Play Console / AdMob:
 https://YOUR-DOMAIN/app-ads.txt
 ```
 
-For SnapText static hosting on Vercel:
+For SnapText static hosting on Vercel (production site):
 
-1. Generate `website/public/app-ads.txt` (copied into the static export root as `out/app-ads.txt`).
+```text
+https://snaptext-xi.vercel.app/app-ads.txt
+```
+
+1. Generate `website/public/app-ads.txt` with your real AdMob publisher ID
+   (copied into the static export root as `out/app-ads.txt`).
 2. Deploy the site so the live URL returns HTTP 200 with the exact authorization line.
 3. Link the same developer website in Google Play Console and AdMob.
 
-Do **not** invent a domain. Configure this only after a real site URL exists.
+Do **not** invent a publisher ID. Keep only `app-ads.txt.example` in Git until
+the real `pub-…` value is confirmed from AdMob Settings.
 
 ## Finding your publisher ID
 
