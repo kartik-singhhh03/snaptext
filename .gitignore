@@ -73,6 +73,12 @@ tools/ocr_eval/results/
 # Release symbols (obfuscation maps — keep offline)
 /SnapTextReleaseSymbols/
 
+# Local device crash / logcat dumps — never commit
+snaptext-crash*.txt
+snaptext-full-log.txt
+*-crash*.txt
+*-full-log.txt
+
 # Widget Preview
 .widget_preview/
 
