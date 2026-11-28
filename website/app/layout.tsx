@@ -1,18 +1,34 @@
 import type { Metadata } from 'next';
+import { Instrument_Serif, Manrope } from 'next/font/google';
 import './globals.css';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { absoluteUrl, brand, isProductionSite, siteUrl } from '@/lib/site';
 
+const manrope = Manrope({
+  subsets: ['latin'],
+  variable: '--font-manrope',
+  display: 'swap',
+  weight: ['400', '500', '600', '700'],
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  variable: '--font-instrument',
+  display: 'swap',
+  weight: '400',
+  style: ['normal', 'italic'],
+});
+
 export const metadata: Metadata = {
   metadataBase: isProductionSite ? new URL(siteUrl) : undefined,
   title: {
-    default: `${brand.name} — OCR Scanner for Android`,
+    default: `${brand.name} — Document Scanner & OCR for Android`,
     template: `%s · ${brand.name}`,
   },
   description: brand.description,
   openGraph: {
-    title: brand.name,
+    title: `${brand.name} — Don't just scan. Be sure.`,
     description: brand.description,
     type: 'website',
     url: absoluteUrl('/'),
@@ -29,19 +45,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={`${manrope.variable} ${instrumentSerif.variable}`}>
       <body>
         <SiteHeader />
         <main>{children}</main>

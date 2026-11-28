@@ -20,8 +20,9 @@ export default function PricingPage() {
         </nav>
         <h1>SnapText Pro pricing</h1>
         <p>
-          One subscription product with monthly and annual plans. Both unlock
-          the same entitlement: an ad-free Home experience while Pro is active.
+          Simple scanning with an optional Pro subscription. One product with
+          monthly and annual plans — both unlock the same entitlement: an
+          ad-free Home experience while Pro is active.
         </p>
         <PricingToggle />
         <h2>What Pro includes today</h2>

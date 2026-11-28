@@ -10,7 +10,7 @@ import {
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'How SnapText handles on-device OCR, local document storage, AdMob, UMP consent, and RevenueCat subscriptions.',
+    'How SnapText handles on-device OCR, local document storage, the launch waitlist, AdMob, UMP consent, and RevenueCat subscriptions.',
   alternates: absoluteUrl('/privacy/')
     ? { canonical: absoluteUrl('/privacy/') }
     : undefined,
@@ -27,11 +27,12 @@ export default function PrivacyPage() {
           <strong>Developer / legal review.</strong> This policy describes the
           SnapText Android app as implemented (offline-first OCR, local storage,
           optional AdMob Home ads with UMP, and optional SnapText Pro via Google
-          Play Billing and RevenueCat). It is not a certification of GDPR, UK
-          GDPR, Swiss, CCPA/CPRA, or other worldwide compliance. Complete the
-          flagged items below, align Google Play Data Safety with current Google
-          / RevenueCat disclosures, and obtain legal review before relying on
-          this page as final counsel-approved text.
+          Play Billing and RevenueCat) and the SnapText marketing website launch
+          waitlist. It is not a certification of GDPR, UK GDPR, Swiss,
+          CCPA/CPRA, or other worldwide compliance. Complete the flagged items
+          below, align Google Play Data Safety with current Google / RevenueCat
+          disclosures, and obtain legal review before relying on this page as
+          final counsel-approved text.
         </p>
 
         <h2>1. Who we are</h2>
@@ -212,7 +213,51 @@ export default function PrivacyPage() {
           Advertising ID use in Play Console when shipping ads.
         </p>
 
-        <h2>9. Third-party services</h2>
+        <h2>9. Website launch waitlist</h2>
+        <p>
+          The SnapText marketing website may offer a voluntary{' '}
+          <strong>launch waitlist</strong> so interested people can receive
+          announcements when the Android app becomes publicly available and
+          related product updates.
+        </p>
+        <p>
+          When you submit the waitlist form, we collect the{' '}
+          <strong>email address</strong> you provide, any{' '}
+          <strong>optional interest selection</strong> you choose, and your{' '}
+          <strong>explicit consent</strong> to receive SnapText launch
+          announcements and product updates. We do not use the waitlist form to
+          collect phone numbers or residential addresses.
+        </p>
+        <p>
+          Form submissions are processed by <strong>Tally</strong> (the form
+          provider). Completed signups are synced to a{' '}
+          <strong>private Google Sheet</strong> controlled by SnapText for
+          managing the launch list. Tally and Google process that information as
+          service providers under their own policies. SnapText does{' '}
+          <strong>not</strong> claim that waitlist email addresses are never
+          shared with service providers — Tally and Google Sheets are required
+          for this flow.
+        </p>
+        <p>
+          Purpose of processing: to notify you about SnapText’s public launch and
+          related product updates you consented to receive. We do not sell
+          waitlist emails. We do not use waitlist signup alone as consent for
+          unrelated marketing beyond the launch / product updates described in
+          the form.
+        </p>
+        <p>
+          To request removal from the waitlist or to stop receiving these
+          updates, email{' '}
+          <a href={`mailto:${supportEmail}`}>{supportEmail}</a> with the address
+          you used to sign up. You may also use any unsubscribe mechanism
+          included in future announcement emails when available.
+        </p>
+        <p>
+          Document images and OCR text from the Android app are{' '}
+          <strong>not</strong> collected through the website waitlist.
+        </p>
+
+        <h2>10. Third-party services</h2>
         <p>
           Third parties process data under their own policies, including:
         </p>
@@ -221,7 +266,7 @@ export default function PrivacyPage() {
             <a href="https://policies.google.com/privacy">
               Google Privacy Policy
             </a>{' '}
-            (ML Kit, Play services, AdMob, UMP, Play Billing)
+            (ML Kit, Play services, AdMob, UMP, Play Billing, Google Sheets)
           </li>
           <li>
             <a href="https://www.google.com/policies/technologies/ads/">
@@ -234,13 +279,19 @@ export default function PrivacyPage() {
             </a>
           </li>
           <li>
+            <a href="https://tally.so/help/privacy-policy">
+              Tally Privacy Policy
+            </a>{' '}
+            (website launch waitlist form processing)
+          </li>
+          <li>
             <a href="https://play.google.com/about/play-terms/">
               Google Play Terms of Service
             </a>
           </li>
         </ul>
 
-        <h2>10. Retention and deletion</h2>
+        <h2>11. Retention and deletion</h2>
         <ul>
           <li>
             Documents remain on the device until you delete them in History or
@@ -257,9 +308,15 @@ export default function PrivacyPage() {
             in-app Advertising privacy options (when shown) and device-level ad
             / privacy settings.
           </li>
+          <li>
+            Waitlist email addresses are retained while the launch list is
+            active and for a reasonable period afterward to honour removal
+            requests and operational records, then deleted or suppressed from
+            further announcements when you ask to be removed.
+          </li>
         </ul>
 
-        <h2>11. Your choices and privacy rights</h2>
+        <h2>12. Your choices and privacy rights</h2>
         <p>
           You can deny camera or photos permission (features that need them will
           not work); delete individual documents or wipe local data; export or
@@ -274,15 +331,16 @@ export default function PrivacyPage() {
           Switzerland, and various US states), you may have rights to access,
           correct, delete, or restrict certain processing, or to object to
           certain advertising uses. For SnapText-held on-device content, use the
-          in-app deletion controls or uninstall. For data processed by Google or
-          RevenueCat, use their tools and policies and contact us at{' '}
-          <a href={`mailto:${supportEmail}`}>{supportEmail}</a> so we can help
-          route a request. This section describes available product controls; it
-          does not assert that SnapText has completed a formal GDPR, UK GDPR,
-          Swiss FADP, or CCPA/CPRA compliance programme.
+          in-app deletion controls or uninstall. For waitlist emails, email{' '}
+          <a href={`mailto:${supportEmail}`}>{supportEmail}</a>. For data
+          processed by Google, Tally, or RevenueCat, use their tools and
+          policies and contact us at the same address so we can help route a
+          request. This section describes available product controls; it does
+          not assert that SnapText has completed a formal GDPR, UK GDPR, Swiss
+          FADP, or CCPA/CPRA compliance programme.
         </p>
 
-        <h2>12. Children</h2>
+        <h2>13. Children</h2>
         <p>
           SnapText is intended as a general-productivity document tool and is{' '}
           <strong>not directed at children under 13</strong> (or the equivalent
@@ -300,18 +358,18 @@ export default function PrivacyPage() {
           treatment without a deliberate audience decision.
         </p>
 
-        <h2>13. International users</h2>
+        <h2>14. International users</h2>
         <p>
           SnapText may be used by people in many countries. Advertising consent
-          (UMP), Google Play Billing, and RevenueCat operate under those
-          providers’ international practices. If you use SnapText from the EEA,
-          UK, Switzerland, or the United States, review Google’s and
-          RevenueCat’s notices for how they handle cross-border transfers and
-          advertising identifiers. SnapText’s own document processing remains on
-          your device.
+          (UMP), Google Play Billing, RevenueCat, and the website waitlist
+          (Tally / Google Sheets) operate under those providers’ international
+          practices. If you use SnapText from the EEA, UK, Switzerland, or the
+          United States, review Google’s, Tally’s, and RevenueCat’s notices for
+          how they handle cross-border transfers and advertising identifiers.
+          SnapText’s own document processing remains on your device.
         </p>
 
-        <h2>14. Changes</h2>
+        <h2>15. Changes</h2>
         <p>
           We may update this Privacy Policy when the app or its third-party
           integrations change. The “Last updated” date at the top will change
@@ -322,7 +380,7 @@ export default function PrivacyPage() {
           .
         </p>
 
-        <h2>15. Contact</h2>
+        <h2>16. Contact</h2>
         <p>
           Privacy questions:{' '}
           <a href={`mailto:${supportEmail}`}>{supportEmail}</a>

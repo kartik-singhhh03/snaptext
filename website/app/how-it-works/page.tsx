@@ -47,6 +47,10 @@ export default function HowItWorksPage() {
             </li>
           ))}
         </ol>
+        <p className="muted">
+          Prefer the short overview? See the three-step walkthrough on the{' '}
+          <a href="/#how-it-works">home page</a>.
+        </p>
       </div>
     </section>
   );
