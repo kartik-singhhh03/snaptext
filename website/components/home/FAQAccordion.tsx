@@ -3,35 +3,35 @@ import { Reveal } from '@/components/Reveal';
 const faqs = [
   {
     q: 'What is SnapText?',
-    a: 'SnapText is an Android document scanner and OCR app. It helps you turn document photos into editable text, review the result, and export TXT or PDF.',
+    a: 'SnapText is an Android document productivity app with connected PDF, Text and Image workspaces. Scan, extract, clean, convert and prepare documents on your phone.',
   },
   {
     q: 'Does SnapText work offline?',
-    a: 'Core scanning and OCR are designed to run on your device. Optional advertising and subscription features use Google services when those features are active and a network connection is available.',
+    a: 'Core PDF, text and image processing is designed to run on your device. Optional advertising, purchases and certain technical services use Google or partner networks when those features are active.',
   },
   {
-    q: 'Which languages are supported?',
-    a: 'SnapText can recognise printed Latin (English) text and printed Devanagari (Hindi) text on supported Android configurations. Auto mode helps with mixed-script pages. Always verify critical fields.',
+    q: 'Which languages are supported for OCR?',
+    a: 'SnapText can recognise printed Latin (English) text and printed Devanagari (Hindi) text on supported Android configurations. Always verify critical fields. Handwriting OCR is not perfect.',
   },
   {
-    q: 'Can I edit extracted text?',
-    a: 'Yes. After OCR, you can review and edit the text in the editor before saving, exporting, or sharing.',
+    q: 'What can I do with PDFs?',
+    a: 'Merge, split, organize, compress, convert to and from images, and password-protect PDFs with practical previews. File-size targets are best-effort.',
   },
   {
-    q: 'What is a searchable PDF?',
-    a: 'A searchable PDF keeps a portable document format while making recognised text selectable and searchable. SnapText also offers Text PDF and Scanned PDF options depending on whether you prioritise selectable text or visual page fidelity.',
+    q: 'What is Background Remover good for?',
+    a: 'On-device selfie/people segmentation with erase, restore and brush refine. It is not guaranteed general object removal; hair and complex edges may need manual cleanup.',
   },
   {
     q: 'Where are my documents stored?',
-    a: 'Documents are stored in app-private storage on your device for history and export. SnapText does not operate a SnapText cloud document server in the current app.',
+    a: 'Documents are stored in app-private storage on your device for history and export. SnapText does not operate a SnapText cloud document-processing server for core workflows.',
   },
   {
     q: 'Is SnapText free?',
-    a: 'Yes. Basic scanning, OCR, editing, history, and standard exports remain free. Free SnapText may show a Home-screen advertisement.',
+    a: 'Essential scanning, OCR, PDF, text and image utilities remain accessible without forcing every simple task behind a paywall. Free SnapText may show a Home-screen advertisement.',
   },
   {
     q: 'What does SnapText Pro include?',
-    a: 'SnapText Pro removes the Home-screen native advertisement while your subscription is active. It does not invent extra OCR capabilities beyond the free experience.',
+    a: 'SnapText Pro removes the Home-screen native advertisement while your subscription is active. Extra premium feature packs are not claimed unless separately implemented.',
   },
   {
     q: 'How do I cancel my subscription?',
@@ -39,7 +39,7 @@ const faqs = [
   },
   {
     q: 'When will SnapText be available on Google Play?',
-    a: 'SnapText is currently in closed testing review. A public Google Play listing will follow when release is approved. This site will update the download CTA when the listing goes live.',
+    a: 'SnapText is currently in closed testing. A public Google Play listing will follow when release is approved. This site updates the download CTA when a stable public install URL is confirmed.',
   },
 ] as const;
 

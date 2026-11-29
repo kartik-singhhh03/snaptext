@@ -1,8 +1,8 @@
 export const brand = {
   name: 'SnapText',
-  tagline: "Don't just scan. Be sure.",
+  tagline: 'Your documents, handled.',
   description:
-    'Turn document photos into editable text, review the result, and export TXT or PDF with the SnapText Android app. OCR runs on your device.',
+    'Scan, edit, organize and prepare PDFs, text and images — all from one simple mobile workspace. Core document processing is designed to run on your device.',
 };
 
 /** Empty string means preview / not configured — do not invent a domain. */
@@ -32,7 +32,7 @@ export const closedTestingUrl =
   process.env.NEXT_PUBLIC_CLOSED_TESTING_URL || '';
 
 /** ISO date for Privacy / Terms “last updated” lines. */
-export const legalLastUpdated = '28 November 2026';
+export const legalLastUpdated = '29 November 2026';
 
 /**
  * Optional legal entity name for Play Console / contracts.
@@ -64,22 +64,25 @@ export function savings(currency: 'usd' | 'inr') {
 
 /** Primary floating-nav links (desktop center / mobile menu). */
 export const nav = [
-  { href: '/#how-it-works', label: 'How it works' },
-  { href: '/#features', label: 'Features' },
-  { href: '/guides/', label: 'Guides' },
-  { href: '/pricing/', label: 'Pricing' },
+  { href: '/#pdf-workspace', label: 'PDF Tools' },
+  { href: '/#text-workspace', label: 'Text Tools' },
+  { href: '/#image-workspace', label: 'Image Tools' },
+  { href: '/#student-workflows', label: 'Student workflows' },
+  { href: '/privacy/', label: 'Privacy' },
   { href: '/support/', label: 'Support' },
 ] as const;
 
 export const footerProduct = [
-  { href: '/#features', label: 'Features' },
-  { href: '/how-it-works/', label: 'How it works' },
+  { href: '/#pdf-workspace', label: 'PDF Workspace' },
+  { href: '/#text-workspace', label: 'Text Workspace' },
+  { href: '/#image-workspace', label: 'Image Workspace' },
+  { href: '/#student-workflows', label: 'Student workflows' },
   { href: '/pricing/', label: 'Pricing' },
-  { href: '/guides/', label: 'Guides' },
 ] as const;
 
 export const footerResources = [
   { href: '/support/', label: 'Support' },
+  { href: '/advertise/', label: 'Advertise' },
   { href: '/#faq', label: 'FAQ' },
   { href: '/#waitlist', label: 'Waitlist' },
   { href: `mailto:${supportEmail}`, label: 'Contact' },
@@ -89,3 +92,49 @@ export const footerLegal = [
   { href: '/privacy/', label: 'Privacy policy' },
   { href: '/terms/', label: 'Terms of use' },
 ] as const;
+
+/** Screenshot + caption catalogue used by the marketing site. */
+export const appScreenshots = {
+  homeDashboard: {
+    src: '/images/app/home/home-dashboard.jpg',
+    alt: 'SnapText home screen with Scan Document, Open files, and quick actions',
+    width: 1080,
+    height: 1920,
+  },
+  homeWorkspaces: {
+    src: '/images/app/home/home-workspaces.jpg',
+    alt: 'SnapText home workspaces for PDF, Text and Image tools',
+    width: 1080,
+    height: 1920,
+  },
+  homeRecentAd: {
+    src: '/images/app/home/home-recent-ad.jpg',
+    alt: 'SnapText recent documents empty state with Home advertising slot',
+    width: 1080,
+    height: 1920,
+  },
+  pdfWorkspace: {
+    src: '/images/app/pdf/pdf-workspace.jpg',
+    alt: 'PDF Workspace listing merge, split, organize, compress and convert tools',
+    width: 1080,
+    height: 1920,
+  },
+  textWorkspace: {
+    src: '/images/app/text/text-workspace.jpg',
+    alt: 'Text Workspace listing clean text, find and replace, formatter and PDF tools',
+    width: 1080,
+    height: 1920,
+  },
+  imageWorkspace: {
+    src: '/images/app/image/image-workspace.jpg',
+    alt: 'Image Workspace listing compress, resize, convert, crop, adjustments and background remover',
+    width: 1080,
+    height: 1920,
+  },
+  backgroundRemover: {
+    src: '/images/app/image/background-remover.jpg',
+    alt: 'Background remover editor with erase, restore, brush size and undo controls',
+    width: 1080,
+    height: 1920,
+  },
+} as const;

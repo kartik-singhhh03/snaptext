@@ -23,15 +23,23 @@ const instrumentSerif = Instrument_Serif({
 export const metadata: Metadata = {
   metadataBase: isProductionSite ? new URL(siteUrl) : undefined,
   title: {
-    default: `${brand.name} — Document Scanner & OCR for Android`,
+    default: `${brand.name} — Your documents, handled. Offline PDF, text & image tools for Android`,
     template: `%s · ${brand.name}`,
   },
   description: brand.description,
   openGraph: {
-    title: `${brand.name} — Don't just scan. Be sure.`,
+    title: `${brand.name} — Your documents, handled.`,
     description: brand.description,
     type: 'website',
     url: absoluteUrl('/'),
+    images: absoluteUrl('/images/app/home/home-dashboard.jpg')
+      ? [{ url: absoluteUrl('/images/app/home/home-dashboard.jpg')! }]
+      : undefined,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${brand.name} — Your documents, handled.`,
+    description: brand.description,
   },
   robots: isProductionSite
     ? { index: true, follow: true }

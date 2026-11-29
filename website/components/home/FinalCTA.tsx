@@ -9,8 +9,8 @@ export function FinalCTA() {
       <div className="wrap">
         <Reveal>
           <h2 id="final-cta-title" className="section-title">
-            Make every document{' '}
-            <span className="serif-accent">more useful.</span>
+            Get early access to the latest{' '}
+            <span className="serif-accent">SnapText updates.</span>
           </h2>
           <p className="section-sub">
             Capture carefully. Review honestly. Export cleanly — with SnapText
@@ -19,8 +19,8 @@ export function FinalCTA() {
           <div className="cta-row" style={{ justifyContent: 'center' }}>
             <WaitlistCta />
             <PlayCta className="btn btn-ghost" />
-            <Link className="btn btn-link" href="#features">
-              Explore features →
+            <Link className="btn btn-link" href="#workspaces">
+              Explore workspaces →
             </Link>
           </div>
         </Reveal>

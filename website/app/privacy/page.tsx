@@ -38,8 +38,8 @@ export default function PrivacyPage() {
         <h2>1. Who we are</h2>
         <p>
           <strong>{brand.name}</strong> is an Android application (package{' '}
-          <code>com.snaptext.snaptext</code>) for document scanning and
-          on-device text extraction.
+          <code>com.snaptext.snaptext</code>) for document scanning, on-device
+          text extraction, and local PDF, text and image tools.
         </p>
         {publisherLegalName ? (
           <p>
@@ -62,10 +62,16 @@ export default function PrivacyPage() {
         <h2>2. Summary</h2>
         <p>
           SnapText is designed as an <strong>offline-first</strong> document
-          scanner and text extractor. Images you capture or import and text
-          extracted by OCR are processed and stored <strong>on your device</strong>{' '}
-          for scanning, editing, history, export, and sharing features you
-          choose to use.
+          app. Images you capture or import, text extracted by OCR, and files
+          you process in the PDF, Text and Image workspaces are handled{' '}
+          <strong>on your device</strong> for scanning, editing, history, export
+          and sharing features you choose to use.
+        </p>
+        <p>
+          Core document, text and image processing is performed locally on your
+          device. Advertising, purchase and certain diagnostic services may
+          process their own technical or transaction-related information as
+          explained in this policy.
         </p>
         <p>
           SnapText does <strong>not</strong> operate a SnapText cloud account,
@@ -108,12 +114,23 @@ export default function PrivacyPage() {
           separately classify or upload those fields to a SnapText server.
         </p>
 
-        <h2>4. On-device OCR and local storage</h2>
+        <h2>4. On-device OCR, local tools and storage</h2>
         <p>
           Optical character recognition uses <strong>Google ML Kit</strong> text
           recognition on the device. Document capture may use Google ML Kit
           Document Scanner / Google Play services UI and models (first-use model
-          download may occur through Google infrastructure).
+          download may occur through Google infrastructure). Portrait background
+          masking uses Google ML Kit <strong>Selfie Segmentation</strong> on the
+          device (people-focused; not general object removal). ML Kit may send
+          limited diagnostic or performance data under Google’s ML Kit terms;
+          SnapText does not upload your document pixels to a SnapText server for
+          these features.
+        </p>
+        <p>
+          PDF merge/split/compress/protect, text cleaning/formatting, and image
+          resize/compress/convert tools run locally in the app. Password values
+          you enter to protect a PDF are used only for that operation and are not
+          stored in History or preferences.
         </p>
         <p>
           Document images and SQLite records are stored in application-private

@@ -21,8 +21,8 @@ export function WaitlistSection({ compact = false }: WaitlistSectionProps) {
               <span className="serif-accent">Join the list.</span>
             </h2>
             <p className="section-sub">
-              Be among the first to know when the Android document scanner and
-              OCR app becomes publicly available.
+              Get early access news for SnapText PDF, text and image workspaces
+              on Android.
             </p>
             <div className="cta-row pricing-actions">
               <a className="btn btn-primary" href="#waitlist">
@@ -50,8 +50,8 @@ export function WaitlistSection({ compact = false }: WaitlistSectionProps) {
             <span className="serif-accent">Be first in line.</span>
           </h2>
           <p className="section-sub">
-            Join the SnapText launch list and be among the first to know when
-            our Android document scanner and OCR app becomes publicly available.
+            Join the SnapText launch list for updates on the offline-first
+            document workspace — PDF, text and image tools in one Android app.
           </p>
         </Reveal>
 

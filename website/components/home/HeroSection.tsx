@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { PlayCta } from '@/components/CtaButton';
 import { ProductShowcase } from '@/components/home/ProductShowcase';
+import { releaseStatus } from '@/lib/releaseStatus';
 
 function ChipIcon({
   path,
@@ -25,7 +26,7 @@ export function HeroSection() {
       <div className="wrap">
         <div className="hero-inner">
           <p className="eyebrow hero-anim" style={{ ['--delay' as string]: '0ms' }}>
-            SnapText · Document scanner &amp; OCR
+            One app. Three connected workspaces.
           </p>
 
           <h1
@@ -33,17 +34,18 @@ export function HeroSection() {
             className="hero-title hero-anim"
             style={{ ['--delay' as string]: '80ms' }}
           >
-            Don&apos;t just scan.
-            <span className="serif-accent">Be sure.</span>
+            Your documents,
+            <span className="serif-accent">handled.</span>
           </h1>
 
           <p
             className="hero-lead hero-anim"
             style={{ ['--delay' as string]: '160ms' }}
           >
-            Turn document photos into <strong>editable text</strong>. Review
-            every result, make corrections and export clean{' '}
-            <strong>TXT and PDFs</strong> — with OCR running on your device.
+            Scan, extract, clean, convert and prepare your documents — all from
+            your phone. From classroom notes to assignment PDFs, application
+            photographs and cleaned OCR text, SnapText brings everyday document
+            tools into one simple workspace.
           </p>
 
           <div
@@ -55,14 +57,11 @@ export function HeroSection() {
                 Join the waitlist
               </a>
               <PlayCta className="btn btn-ghost" />
-              <Link className="btn btn-link" href="#how-it-works">
-                See how it works →
+              <Link className="btn btn-link" href="#workspaces">
+                Explore SnapText →
               </Link>
             </div>
-            <p className="hero-note">
-              Android app · Closed testing in progress · Public listing coming
-              soon
-            </p>
+            <p className="hero-note">{releaseStatus.heroNote}</p>
           </div>
 
           <div
@@ -72,28 +71,28 @@ export function HeroSection() {
           >
             <span className="chip">
               <ChipIcon className="peach" path="M4 7h16M4 12h10M4 17h14" />
-              Document scanning
+              PDF workspace
             </span>
             <span className="chip">
               <ChipIcon
                 className="lavender"
                 path="M4 19V5h10l6 6v8H4z M14 5v6h6"
               />
-              Hindi + English OCR
+              Text workspace
             </span>
             <span className="chip">
               <ChipIcon
                 className="blue"
-                path="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M9 10h6 M9 14h4"
+                path="M4 16l4-8 4 5 3-4 5 7H4z M8 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"
               />
-              Searchable PDFs
+              Image workspace
             </span>
             <span className="chip">
               <ChipIcon
                 className="warm"
                 path="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"
               />
-              Local documents
+              On-device first
             </span>
           </div>
         </div>

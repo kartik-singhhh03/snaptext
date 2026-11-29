@@ -3,52 +3,32 @@ import { Reveal } from '@/components/Reveal';
 
 export function PrivacySection() {
   return (
-    <section className="section section-tight" aria-labelledby="privacy-title">
+    <section className="section" id="privacy-first" aria-labelledby="privacy-title">
       <div className="wrap">
-        <Reveal>
-          <div className="privacy-panel">
-            <div className="section-head">
-              <p className="section-kicker">Privacy-first handling</p>
-              <h2 id="privacy-title" className="section-title">
-                Your documents deserve{' '}
-                <span className="serif-accent">care.</span>
-              </h2>
-              <p className="section-sub" style={{ marginLeft: 0 }}>
-                SnapText is designed as an offline-first scanner. Core OCR runs
-                on your device. You can review extracted text before sharing.
-                Free SnapText may show a Home-screen advertisement; SnapText Pro
-                removes that ad while your subscription is active.
-              </p>
-            </div>
-
-            <div className="privacy-grid">
-              <article className="privacy-item">
-                <h3>On-device OCR</h3>
-                <p>
-                  Recognition uses on-device models. SnapText does not upload your
-                  pages to a SnapText backend for OCR.
-                </p>
-              </article>
-              <article className="privacy-item">
-                <h3>Review before share</h3>
-                <p>
-                  Edit extracted text and verify important fields so mistakes are
-                  caught before export.
-                </p>
-              </article>
-              <article className="privacy-item">
-                <h3>Local documents</h3>
-                <p>
-                  Documents stay in app-private storage for history and export —
-                  no SnapText cloud document account.
-                </p>
-              </article>
-            </div>
-
-            <Link className="btn btn-ghost" href="/privacy/">
-              Read our privacy policy
-            </Link>
-          </div>
+        <Reveal className="privacy-panel">
+          <p className="section-kicker">Privacy & offline-first</p>
+          <h2 id="privacy-title" className="section-title">
+            Your documents stay yours.
+          </h2>
+          <p className="section-sub privacy-lead">
+            Your document processing is designed to happen on your device.
+            Advertising, purchases and certain technical services may process
+            their own information as described in our Privacy Policy.
+          </p>
+          <ul className="privacy-list">
+            <li>Core PDF, text and image workflows run locally</li>
+            <li>OCR uses on-device ML Kit where available</li>
+            <li>No mandatory account for core document tools</li>
+            <li>No cloud document-processing API required for everyday work</li>
+          </ul>
+          <p className="workspace-note">
+            AdMob, consent (UMP), RevenueCat, Google Play Billing and diagnostic
+            paths can process technical, advertising or purchase data. This is
+            not a claim of formal DPDP certification.
+          </p>
+          <Link className="btn btn-ghost" href="/privacy">
+            Read the Privacy Policy
+          </Link>
         </Reveal>
       </div>
     </section>

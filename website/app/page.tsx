@@ -1,25 +1,27 @@
 import { SoftwareApplicationJsonLd } from '@/components/JsonLd';
 import { FAQAccordion } from '@/components/home/FAQAccordion';
-import { FeatureGrid } from '@/components/home/FeatureGrid';
 import { FinalCTA } from '@/components/home/FinalCTA';
 import { HeroSection } from '@/components/home/HeroSection';
-import { HowItWorks } from '@/components/home/HowItWorks';
 import { PricingSection } from '@/components/home/PricingSection';
 import { PrivacySection } from '@/components/home/PrivacySection';
-import { ValueSection } from '@/components/home/ValueSection';
+import { ScreenshotGallery } from '@/components/home/ScreenshotGallery';
+import { StudentWorkflows } from '@/components/home/StudentWorkflows';
 import { WaitlistSection } from '@/components/home/WaitlistSection';
+import { WorkflowSection } from '@/components/home/WorkflowSection';
+import { WorkspaceShowcase } from '@/components/home/WorkspaceShowcase';
 
 export default function HomePage() {
   return (
     <>
       <SoftwareApplicationJsonLd />
       <HeroSection />
-      <WaitlistSection />
-      <ValueSection />
-      <FeatureGrid />
-      <HowItWorks />
+      <WorkspaceShowcase />
+      <WorkflowSection />
+      <StudentWorkflows />
+      <ScreenshotGallery />
       <PrivacySection />
       <PricingSection />
+      <WaitlistSection />
       <FAQAccordion />
       <WaitlistSection compact />
       <FinalCTA />
