@@ -2616,3 +2616,195 @@ html.has-cursor-glow .cursor-glow {
 .footer-store-badges {
   margin-top: 0.35rem;
 }
+
+/*
+ * Phone / small-tablet layout must come AFTER desktop editorial styles.
+ * Earlier media queries were overridden by later desktop grid rules.
+ */
+@media (max-width: 960px) {
+  .wrap,
+  .wrap-wide {
+    width: min(100% - 1.25rem, var(--max));
+    max-width: 100%;
+  }
+
+  .editorial-stack {
+    gap: 1rem;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .editorial-card,
+  .editorial-card.is-flip,
+  .editorial-card.tone-peach,
+  .editorial-card.tone-lavender,
+  .editorial-card.tone-blue {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1.1rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 1.1rem;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .editorial-card.is-flip .editorial-copy,
+  .editorial-card.is-flip .editorial-visual,
+  .editorial-copy,
+  .editorial-visual {
+    order: initial !important;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .editorial-visual {
+    order: -1 !important;
+    min-height: 0;
+    width: 100%;
+    justify-items: center;
+  }
+
+  .editorial-copy {
+    width: 100%;
+  }
+
+  .editorial-title,
+  .editorial-lead,
+  .workspace-note,
+  .section-kicker {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .editorial-title {
+    font-size: clamp(1.35rem, 6.5vw, 1.75rem);
+  }
+
+  .editorial-lead {
+    font-size: 0.95rem;
+  }
+
+  .editorial-chips {
+    margin: 0.85rem 0;
+  }
+
+  .editorial-chip {
+    font-size: 0.78rem;
+    padding: 0.35rem 0.65rem;
+  }
+
+  .editorial-phone {
+    width: min(220px, 58vw);
+    max-width: 100%;
+  }
+
+  .editorial-phone .phone,
+  .editorial-phone .phone-solo {
+    position: relative !important;
+    width: 100% !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .editorial-meta,
+  .editorial-secondary,
+  .editorial-float {
+    display: none !important;
+  }
+
+  .editorial-card .btn {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .privacy-orbit-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1rem;
+  }
+
+  .privacy-orbit-visual,
+  .privacy-panel-elevated,
+  .workflow-flow-card,
+  .founder-card,
+  .student-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .privacy-orbit-stage {
+    min-height: 240px;
+  }
+
+  .workflow-flow-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .workflow-flow-list li {
+    min-width: 0;
+  }
+
+  .student-layout,
+  .student-cards,
+  .pricing-grid,
+  .footer-grid,
+  .feature-grid,
+  .flow-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .store-badges,
+  .hero-store-badges,
+  .footer-store-badges {
+    justify-content: center;
+    max-width: 100%;
+  }
+
+  .play-badge-img {
+    width: min(140px, 42vw);
+    height: auto;
+  }
+
+  .cta-row .btn:not(.btn-link) {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 430px) {
+  .wrap,
+  .wrap-wide {
+    width: min(100% - 1rem, var(--max));
+  }
+
+  .editorial-card,
+  .editorial-card.is-flip {
+    padding: 0.95rem;
+    border-radius: 20px;
+  }
+
+  .editorial-phone {
+    width: min(200px, 62vw);
+  }
+
+  .hero-title {
+    font-size: clamp(2.1rem, 10vw, 2.7rem);
+  }
+
+  .section-title {
+    font-size: clamp(1.55rem, 7vw, 2rem);
+  }
+
+  .chip-row {
+    justify-content: center;
+  }
+
+  .chip {
+    max-width: 100%;
+  }
+}
