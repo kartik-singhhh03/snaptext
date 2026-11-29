@@ -43,6 +43,8 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 5.75rem;
   background-color: var(--background);
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -54,11 +56,15 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   background-color: var(--background);
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 .page-atmosphere {
   position: fixed;
   inset: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
   height: min(100vh, 980px);
   pointer-events: none;
   z-index: 0;
@@ -361,12 +367,13 @@ img {
   /* Pull under the sticky header so the gradient continues behind the navbar. */
   margin-top: calc(var(--header-offset) * -1);
   padding: calc(var(--header-offset) + 3.25rem) 0 2.5rem;
-  overflow: visible;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .hero-glow {
   position: absolute;
-  inset: 0 -8% auto;
+  inset: 0 0 auto;
   height: min(92vh, 920px);
   pointer-events: none;
   background:
@@ -490,14 +497,16 @@ img {
 .showcase {
   position: relative;
   padding: 2.75rem 0 0.5rem;
-  overflow: visible;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .showcase-stage {
   position: relative;
   max-width: 960px;
   margin: 0 auto;
-  overflow: visible;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .showcase-phones {
@@ -505,7 +514,8 @@ img {
   height: clamp(520px, 62vw, 680px);
   max-width: 920px;
   margin: 0 auto;
-  overflow: visible;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .phone {
@@ -646,7 +656,9 @@ img {
 
 .hero-glow-drift {
   position: absolute;
-  inset: 0 8% auto;
+  left: 0;
+  right: 0;
+  top: 0;
   height: min(70vh, 720px);
   pointer-events: none;
   background:
@@ -666,9 +678,15 @@ img {
   justify-content: center;
 }
 
+main {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 /* ---------- Sections ---------- */
 .section {
   padding: clamp(3.5rem, 8vw, 6rem) 0;
+  overflow-x: clip;
 }
 
 .section-tight {
@@ -1731,7 +1749,7 @@ img {
   right: 1rem;
   bottom: 1rem;
   z-index: 70;
-  width: min(26rem, calc(100vw - 2rem));
+  width: min(26rem, calc(100% - 2rem));
 }
 
 .analytics-consent-card {
@@ -2252,7 +2270,8 @@ html.has-cursor-glow .cursor-glow {
 
 /* ---------- Privacy orbit ---------- */
 .privacy-orbit-section {
-  overflow: visible;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .privacy-orbit-grid {
