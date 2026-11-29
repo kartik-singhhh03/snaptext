@@ -14,9 +14,17 @@ type PhoneProps = {
   priority?: boolean;
   width: number;
   height: number;
+  caption?: string;
 };
 
-function Phone({ src, alt, className, priority = false, width, height }: PhoneProps) {
+function Phone({
+  src,
+  alt,
+  className,
+  priority = false,
+  width,
+  height,
+}: PhoneProps) {
   return (
     <div className={`phone ${className}`}>
       <div className="phone-screen">
@@ -41,22 +49,22 @@ export function ProductShowcase() {
   const composition = useMemo(() => {
     if (focus === 'pdf') {
       return {
-        left: textWorkspace,
-        center: pdfWorkspace,
-        right: homeDashboard,
+        left: { shot: textWorkspace, caption: 'Text Workspace' },
+        center: { shot: pdfWorkspace, caption: 'PDF Workspace' },
+        right: { shot: homeDashboard, caption: 'Home Dashboard' },
       };
     }
     if (focus === 'image') {
       return {
-        left: homeDashboard,
-        center: imageWorkspace,
-        right: pdfWorkspace,
+        left: { shot: homeDashboard, caption: 'Home Dashboard' },
+        center: { shot: imageWorkspace, caption: 'Image Workspace' },
+        right: { shot: pdfWorkspace, caption: 'PDF Workspace' },
       };
     }
     return {
-      left: pdfWorkspace,
-      center: homeDashboard,
-      right: imageWorkspace,
+      left: { shot: pdfWorkspace, caption: 'PDF Workspace' },
+      center: { shot: homeDashboard, caption: 'Home Dashboard' },
+      right: { shot: imageWorkspace, caption: 'Image Workspace' },
     };
   }, [focus, homeDashboard, imageWorkspace, pdfWorkspace, textWorkspace]);
 
@@ -88,56 +96,70 @@ export function ProductShowcase() {
           ))}
         </div>
 
-        <Reveal className="showcase-stage" variant="scale" delayMs={120} immediate>
-          <Phone
-            className="phone-left phone-float-a"
-            src={composition.left.src}
-            alt={composition.left.alt}
-            width={composition.left.width}
-            height={composition.left.height}
-          />
-          <Phone
-            className="phone-center phone-float-b"
-            src={composition.center.src}
-            alt={composition.center.alt}
-            width={composition.center.width}
-            height={composition.center.height}
-            priority
-          />
-          <Phone
-            className="phone-right phone-float-c"
-            src={composition.right.src}
-            alt={composition.right.alt}
-            width={composition.right.width}
-            height={composition.right.height}
-          />
-          <span className="float-label a">Three workspaces</span>
-          <span className="float-label b">Real device screenshots</span>
+        <Reveal className="showcase-stage" delayMs={120} immediate>
+          <div className="showcase-phones">
+            <Phone
+              className="phone-left phone-float-a"
+              src={composition.left.shot.src}
+              alt={composition.left.shot.alt}
+              width={composition.left.shot.width}
+              height={composition.left.shot.height}
+            />
+            <Phone
+              className="phone-center phone-float-b"
+              src={composition.center.shot.src}
+              alt={composition.center.shot.alt}
+              width={composition.center.shot.width}
+              height={composition.center.shot.height}
+              priority
+            />
+            <Phone
+              className="phone-right phone-float-c"
+              src={composition.right.shot.src}
+              alt={composition.right.shot.alt}
+              width={composition.right.shot.width}
+              height={composition.right.shot.height}
+            />
+          </div>
+          <div className="showcase-captions" aria-hidden="true">
+            <span>{composition.left.caption}</span>
+            <span>{composition.center.caption}</span>
+            <span>{composition.right.caption}</span>
+          </div>
         </Reveal>
 
         <div className="showcase-mobile-rail" aria-label="SnapText screenshots">
-          <Phone
-            className="phone-mobile-card"
-            src={homeDashboard.src}
-            alt={homeDashboard.alt}
-            width={homeDashboard.width}
-            height={homeDashboard.height}
-            priority
-          />
-          <Phone
-            className="phone-mobile-card"
-            src={pdfWorkspace.src}
-            alt={pdfWorkspace.alt}
-            width={pdfWorkspace.width}
-            height={pdfWorkspace.height}
-          />
-          <Phone
-            className="phone-mobile-card"
-            src={imageWorkspace.src}
-            alt={imageWorkspace.alt}
-            width={imageWorkspace.width}
-            height={imageWorkspace.height}
-          />
+          <figure className="showcase-mobile-item">
+            <Phone
+              className="phone-mobile-card"
+              src={homeDashboard.src}
+              alt={homeDashboard.alt}
+              width={homeDashboard.width}
+              height={homeDashboard.height}
+              priority
+            />
+            <figcaption>Home Dashboard</figcaption>
+          </figure>
+          <figure className="showcase-mobile-item">
+            <Phone
+              className="phone-mobile-card"
+              src={pdfWorkspace.src}
+              alt={pdfWorkspace.alt}
+              width={pdfWorkspace.width}
+              height={pdfWorkspace.height}
+            />
+            <figcaption>PDF Workspace</figcaption>
+          </figure>
+          <figure className="showcase-mobile-item">
+            <Phone
+              className="phone-mobile-card"
+              src={imageWorkspace.src}
+              alt={imageWorkspace.alt}
+              width={imageWorkspace.width}
+              height={imageWorkspace.height}
+            />
+            <figcaption>Image Workspace</figcaption>
+          </figure>
         </div>
       </div>
     </div>

@@ -2,13 +2,14 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Reveal } from '@/components/Reveal';
 
+/** Explicit stage positions — never rely on %-based translate radius on the chip itself. */
 const orbitLabels = [
-  { label: 'Offline OCR', angle: 0 },
-  { label: 'PDF tools', angle: 60 },
-  { label: 'Text editing', angle: 120 },
-  { label: 'Image editing', angle: 180 },
-  { label: 'Background removal', angle: 240 },
-  { label: 'Local processing', angle: 300 },
+  { label: 'PDF tools', slot: 'tl' },
+  { label: 'Offline OCR', slot: 'tr' },
+  { label: 'Image tools', slot: 'r' },
+  { label: 'Local processing', slot: 'br' },
+  { label: 'Text editing', slot: 'bl' },
+  { label: 'Background removal', slot: 'l' },
 ] as const;
 
 export function PrivacySection() {
@@ -19,28 +20,37 @@ export function PrivacySection() {
       aria-labelledby="privacy-title"
     >
       <div className="wrap privacy-orbit-grid">
-        <Reveal className="privacy-orbit-visual" variant="scale">
-          <div className="privacy-orbit-glow" aria-hidden="true" />
-          <div className="privacy-orbit-ring ring-a" aria-hidden="true" />
-          <div className="privacy-orbit-ring ring-b" aria-hidden="true" />
-          <div className="privacy-orbit-core">
-            <Image
-              src="/brand/icon-512.png"
-              alt=""
-              width={56}
-              height={56}
-            />
-            <span>Your device</span>
+        <Reveal className="privacy-orbit-visual">
+          <div className="privacy-orbit-stage">
+            <div className="privacy-orbit-glow" aria-hidden="true" />
+            <div className="privacy-orbit-ring ring-a" aria-hidden="true" />
+            <div className="privacy-orbit-ring ring-b" aria-hidden="true" />
+            <div className="privacy-orbit-core">
+              <Image
+                src="/brand/icon-512.png"
+                alt=""
+                width={56}
+                height={56}
+              />
+              <span>Your device</span>
+            </div>
+            {orbitLabels.map((item) => (
+              <span
+                key={item.label}
+                className={`privacy-orbit-label slot-${item.slot}`}
+              >
+                {item.label}
+              </span>
+            ))}
           </div>
-          {orbitLabels.map((item) => (
-            <span
-              key={item.label}
-              className="privacy-orbit-label"
-              style={{ ['--orbit-angle' as string]: `${item.angle}deg` }}
-            >
-              {item.label}
-            </span>
-          ))}
+
+          <div className="privacy-orbit-mobile-chips" aria-label="On-device capabilities">
+            {orbitLabels.map((item) => (
+              <span key={item.label} className="privacy-orbit-mobile-chip">
+                {item.label}
+              </span>
+            ))}
+          </div>
         </Reveal>
 
         <Reveal className="privacy-panel privacy-panel-elevated">

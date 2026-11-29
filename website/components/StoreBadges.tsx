@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import {
-  closedTestingUrl,
   officialPlayListingUrl,
   playStoreUrl,
   productHunt,
@@ -58,8 +57,9 @@ function ProductHuntBadge() {
 }
 
 /**
- * Official Google Play badge + Product Hunt coming-soon mark.
- * Closed testing uses a clear CTA rather than implying public installs.
+ * Official Google Play badge (only when public production is live)
+ * plus Product Hunt coming-soon mark.
+ * Closed-testing opt-in is intentionally not exposed here.
  */
 export function StoreBadges({
   className = '',
@@ -68,7 +68,6 @@ export function StoreBadges({
   showProductHunt = true,
 }: StoreBadgesProps) {
   const publicLive = releaseStatus.publicPlayListingLive && playStoreUrl;
-  const closedLive = !publicLive && Boolean(closedTestingUrl);
 
   return (
     <div className={`store-badges ${className}`.trim()}>
@@ -95,13 +94,8 @@ export function StoreBadges({
         </a>
       ) : null}
 
-      {showPlay && closedLive ? (
-        <a
-          className="btn btn-primary closed-testing-badge"
-          href={closedTestingUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+      {showPlay && !publicLive ? (
+        <span className="store-coming-soon" aria-label="Coming soon on Google Play">
           <Image
             src="/brand/badges/google-play-badge.png"
             alt=""
@@ -110,13 +104,7 @@ export function StoreBadges({
             className="play-badge-img play-badge-img-inline"
             aria-hidden="true"
           />
-          <span>Join closed testing</span>
-        </a>
-      ) : null}
-
-      {showPlay && !publicLive && !closedLive ? (
-        <span className="btn btn-ghost is-disabled" aria-disabled="true">
-          Google Play coming soon
+          <span>Coming soon</span>
         </span>
       ) : null}
 

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { PlayCta, WaitlistCta } from '@/components/CtaButton';
 import { StoreBadges } from '@/components/StoreBadges';
 import { ProductShowcase } from '@/components/home/ProductShowcase';
-import { closedTestingUrl, playStoreUrl } from '@/lib/site';
+import { playStoreUrl } from '@/lib/site';
 import { releaseStatus } from '@/lib/releaseStatus';
 
 function ChipIcon({
@@ -21,23 +21,9 @@ function ChipIcon({
   );
 }
 
-function HeroPrimaryCta() {
-  if (releaseStatus.publicPlayListingLive && playStoreUrl) {
-    return <PlayCta className="btn btn-primary" ctaLocation="hero" />;
-  }
-  if (closedTestingUrl) {
-    return (
-      <PlayCta
-        className="btn btn-primary"
-        ctaLocation="hero"
-        liveLabel="Join closed testing"
-      />
-    );
-  }
-  return <WaitlistCta className="btn btn-primary" ctaLocation="hero" />;
-}
-
 export function HeroSection() {
+  const publicLive = releaseStatus.publicPlayListingLive && playStoreUrl;
+
   return (
     <section className="hero glow-region" aria-labelledby="hero-title">
       <div className="hero-glow" aria-hidden="true" />
@@ -72,15 +58,14 @@ export function HeroSection() {
             style={{ ['--delay' as string]: '240ms' }}
           >
             <div className="cta-row hero-actions" id="get-snaptext">
-              <HeroPrimaryCta />
-              {!releaseStatus.publicPlayListingLive && closedTestingUrl ? (
-                <WaitlistCta
-                  className="btn btn-ghost"
-                  label="Join the waitlist"
-                  ctaLocation="hero_secondary"
-                />
+              {publicLive ? (
+                <PlayCta className="btn btn-primary" ctaLocation="hero" />
               ) : (
-                <PlayCta className="btn btn-ghost" ctaLocation="hero_secondary" />
+                <WaitlistCta
+                  className="btn btn-primary"
+                  label="Join waitlist"
+                  ctaLocation="hero"
+                />
               )}
               <Link className="btn btn-link" href="#workspaces">
                 Explore SnapText →

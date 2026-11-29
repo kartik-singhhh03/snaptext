@@ -1,6 +1,6 @@
 'use client';
 
-import { closedTestingUrl, playStoreUrl } from '@/lib/site';
+import { playStoreUrl } from '@/lib/site';
 import { releaseStatus } from '@/lib/releaseStatus';
 import { AnalyticsLink } from '@/components/analytics/AnalyticsLink';
 import {
@@ -18,16 +18,14 @@ type PlayCtaProps = {
 };
 
 /**
- * Primary store CTA.
- * - Uses NEXT_PUBLIC_PLAY_STORE_URL only when public production availability is confirmed.
- * - Falls back to NEXT_PUBLIC_CLOSED_TESTING_URL for a real tester opt-in link.
- * - Otherwise keeps a truthful waitlist / closed-testing message.
+ * Public store CTA.
+ * - Uses the Play Store URL only when public production availability is confirmed.
+ * - Otherwise stays waitlist-first. Closed-testing opt-in is not exposed as a
+ *   public marketing invitation on the website.
  */
 export function PlayCta({
   className = 'btn btn-primary',
-  comingSoonLabel = releaseStatus.closedTestingPublished
-    ? 'Closed testing on Google Play'
-    : 'Coming soon on Google Play',
+  comingSoonLabel = 'Coming soon on Google Play',
   liveLabel = 'Get it on Google Play',
   ctaLocation = 'unknown',
   secondaryEvent,
@@ -56,27 +54,6 @@ export function PlayCta({
     );
   }
 
-  if (closedTestingUrl) {
-    return (
-      <a
-        className={className}
-        href={closedTestingUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() => {
-          if (secondaryEvent === 'pricing_cta_click') {
-            trackPricingCtaClick({
-              ctaLocation,
-              destination: closedTestingUrl,
-            });
-          }
-        }}
-      >
-        Join closed testing
-      </a>
-    );
-  }
-
   return (
     <span className={`${className} is-disabled`} aria-disabled="true">
       {comingSoonLabel}
@@ -84,7 +61,7 @@ export function PlayCta({
   );
 }
 
-/** Navbar / mobile primary CTA — join the launch waitlist until public Play is live. */
+/** Navbar / mobile primary CTA — waitlist until public Play is live. */
 export function NavCta({
   className = 'btn btn-primary',
   ctaLocation = 'nav',
@@ -106,19 +83,6 @@ export function NavCta({
         }
       >
         Get SnapText
-      </a>
-    );
-  }
-
-  if (closedTestingUrl) {
-    return (
-      <a
-        className={className}
-        href={closedTestingUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Join closed testing
       </a>
     );
   }

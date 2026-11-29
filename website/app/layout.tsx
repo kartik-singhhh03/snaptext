@@ -73,6 +73,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${manrope.variable} ${instrumentSerif.variable}`}>
       <body>
+        <div className="page-atmosphere" aria-hidden="true" />
         <CursorGlow />
         <Suspense fallback={null}>
           <GoogleAnalytics />
