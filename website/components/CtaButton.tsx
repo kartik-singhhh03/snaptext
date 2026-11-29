@@ -1,6 +1,7 @@
 'use client';
 
 import { closedTestingUrl, playStoreUrl } from '@/lib/site';
+import { releaseStatus } from '@/lib/releaseStatus';
 import { AnalyticsLink } from '@/components/analytics/AnalyticsLink';
 import {
   trackPlayStoreCtaClick,
@@ -18,18 +19,20 @@ type PlayCtaProps = {
 
 /**
  * Primary store CTA.
- * - Uses NEXT_PUBLIC_PLAY_STORE_URL when the public listing is live.
- * - Falls back to NEXT_PUBLIC_CLOSED_TESTING_URL for beta opt-in.
- * - Otherwise renders a truthful disabled “Coming soon” control.
+ * - Uses NEXT_PUBLIC_PLAY_STORE_URL only when public production availability is confirmed.
+ * - Falls back to NEXT_PUBLIC_CLOSED_TESTING_URL for a real tester opt-in link.
+ * - Otherwise keeps a truthful waitlist / closed-testing message.
  */
 export function PlayCta({
   className = 'btn btn-primary',
-  comingSoonLabel = 'Coming soon on Google Play',
+  comingSoonLabel = releaseStatus.closedTestingPublished
+    ? 'Closed testing on Google Play'
+    : 'Coming soon on Google Play',
   liveLabel = 'Get it on Google Play',
   ctaLocation = 'unknown',
   secondaryEvent,
 }: PlayCtaProps) {
-  if (playStoreUrl) {
+  if (releaseStatus.publicPlayListingLive && playStoreUrl) {
     return (
       <a
         className={className}
@@ -55,7 +58,19 @@ export function PlayCta({
 
   if (closedTestingUrl) {
     return (
-      <a className={className} href={closedTestingUrl} rel="noopener noreferrer">
+      <a
+        className={className}
+        href={closedTestingUrl}
+        rel="noopener noreferrer"
+        onClick={() => {
+          if (secondaryEvent === 'pricing_cta_click') {
+            trackPricingCtaClick({
+              ctaLocation,
+              destination: closedTestingUrl,
+            });
+          }
+        }}
+      >
         Join closed testing
       </a>
     );
@@ -68,7 +83,7 @@ export function PlayCta({
   );
 }
 
-/** Navbar / mobile primary CTA — join the launch waitlist until Play is live. */
+/** Navbar / mobile primary CTA — join the launch waitlist until public Play is live. */
 export function NavCta({
   className = 'btn btn-primary',
   ctaLocation = 'nav',
@@ -76,7 +91,7 @@ export function NavCta({
   className?: string;
   ctaLocation?: string;
 }) {
-  if (playStoreUrl) {
+  if (releaseStatus.publicPlayListingLive && playStoreUrl) {
     return (
       <a
         className={className}
@@ -90,6 +105,14 @@ export function NavCta({
         }
       >
         Get SnapText
+      </a>
+    );
+  }
+
+  if (closedTestingUrl) {
+    return (
+      <a className={className} href={closedTestingUrl} rel="noopener noreferrer">
+        Join closed testing
       </a>
     );
   }

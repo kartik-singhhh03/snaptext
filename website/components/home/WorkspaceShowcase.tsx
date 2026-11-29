@@ -1,5 +1,5 @@
+import { AnalyticsLink } from '@/components/analytics/AnalyticsLink';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Reveal } from '@/components/Reveal';
 import { appScreenshots } from '@/lib/site';
 import { releaseStatus } from '@/lib/releaseStatus';
@@ -33,7 +33,7 @@ const workspaces: Workspace[] = [
     ],
     note: 'File-size targets are best-effort. Raster compression may remove searchable text. Annotations and bookmarks may not survive every operation.',
     cta: 'Explore PDF tools',
-    href: '#pdf-workspace',
+    href: '/pdf-tools/',
     screenshot: appScreenshots.pdfWorkspace,
   },
   {
@@ -51,7 +51,7 @@ const workspaces: Workspace[] = [
     ],
     note: 'Handwriting OCR is not perfect. Complex tables and Devanagari PDF shaping have known limits — preview before you rely on print output.',
     cta: 'Explore text tools',
-    href: '#text-workspace',
+    href: '/text-tools/',
     screenshot: appScreenshots.textWorkspace,
     reverse: true,
   },
@@ -70,7 +70,7 @@ const workspaces: Workspace[] = [
     ],
     note: 'Background Remover uses on-device selfie/people segmentation — not guaranteed general object removal. Passport sizes vary by issuing authority.',
     cta: 'Explore image tools',
-    href: '#image-workspace',
+    href: '/image-tools/',
     screenshot: appScreenshots.imageWorkspace,
   },
 ];
@@ -107,9 +107,15 @@ export function WorkspaceShowcase() {
                   ))}
                 </ul>
                 {ws.note ? <p className="workspace-note">{ws.note}</p> : null}
-                <Link className="btn btn-ghost" href={ws.href}>
+                <AnalyticsLink
+                  className="btn btn-ghost"
+                  href={ws.href}
+                  eventName="workspace_cta_click"
+                  ctaLocation="home_workspace_showcase"
+                  featureName={ws.kicker.toLowerCase().replace(/\s+/g, '_')}
+                >
                   {ws.cta}
-                </Link>
+                </AnalyticsLink>
               </article>
               <figure className="workspace-shot">
                 <div className="phone phone-solo">

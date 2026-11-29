@@ -1,4 +1,8 @@
-import { SoftwareApplicationJsonLd } from '@/components/JsonLd';
+import {
+  OrganizationJsonLd,
+  SoftwareApplicationJsonLd,
+  WebSiteJsonLd,
+} from '@/components/JsonLd';
 import { FAQAccordion } from '@/components/home/FAQAccordion';
 import { FinalCTA } from '@/components/home/FinalCTA';
 import { HeroSection } from '@/components/home/HeroSection';
@@ -13,6 +17,8 @@ import { WorkspaceShowcase } from '@/components/home/WorkspaceShowcase';
 export default function HomePage() {
   return (
     <>
+      <OrganizationJsonLd />
+      <WebSiteJsonLd />
       <SoftwareApplicationJsonLd />
       <HeroSection />
       <WorkspaceShowcase />

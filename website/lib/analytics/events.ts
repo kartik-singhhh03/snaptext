@@ -9,7 +9,10 @@ export type AnalyticsEventName =
   | 'advertise_cta_click'
   | 'contact_click'
   | 'feature_guide_click'
-  | 'workspace_section_view';
+  | 'workspace_section_view'
+  | 'guide_scroll_depth'
+  | 'workspace_cta_click'
+  | 'feature_page_cta_click';
 
 type EventParams = Record<string, string | number | boolean | undefined>;
 
@@ -129,5 +132,39 @@ export function trackWorkspaceSectionView(params: {
   emit('workspace_section_view', {
     page_section: safeValue(params.pageSection),
     feature_name: safeValue(params.featureName),
+  });
+}
+
+export function trackGuideScrollDepth(params: {
+  guideName: string;
+  scrollDepth: number;
+}) {
+  emit('guide_scroll_depth', {
+    guide_name: safeValue(params.guideName),
+    scroll_depth: params.scrollDepth,
+  });
+}
+
+export function trackWorkspaceCtaClick(params: {
+  ctaLocation: string;
+  workspaceName: string;
+  destination: string;
+}) {
+  emit('workspace_cta_click', {
+    cta_location: safeValue(params.ctaLocation),
+    workspace_name: safeValue(params.workspaceName),
+    destination: sanitizeDestination(params.destination),
+  });
+}
+
+export function trackFeaturePageCtaClick(params: {
+  ctaLocation: string;
+  featureName: string;
+  destination: string;
+}) {
+  emit('feature_page_cta_click', {
+    cta_location: safeValue(params.ctaLocation),
+    feature_name: safeValue(params.featureName),
+    destination: sanitizeDestination(params.destination),
   });
 }

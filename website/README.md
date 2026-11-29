@@ -35,11 +35,29 @@ Output: `website/out/`
 
 Copy `.env.example` to `.env.local`:
 
-- `NEXT_PUBLIC_SITE_URL` — `https://your.domain` for production canonicals/sitemap
+- `NEXT_PUBLIC_SITE_URL` — `https://snaptext-xi.vercel.app` for production canonicals/sitemap
+- `NEXT_PUBLIC_GA_MEASUREMENT_ID` — consent-first GA4 (`G-632YPPEZLC`)
 - `NEXT_PUBLIC_SUPPORT_EMAIL` — optional mailto
-- `NEXT_PUBLIC_PLAY_STORE_URL` — optional Play listing link
+- `NEXT_PUBLIC_PLAY_STORE_URL` — only when public production install is confirmed
+- `NEXT_PUBLIC_CLOSED_TESTING_URL` — real tester opt-in URL only (never the public listing URL)
 
-If `NEXT_PUBLIC_SITE_URL` is empty, robots disallow indexing and the sitemap stays empty.
+If `NEXT_PUBLIC_SITE_URL` is empty (and not a Vercel production build), robots disallow indexing and the sitemap stays empty.
+
+## Growth docs
+
+Executable SEO / ASO / community / measurement docs live in `docs/growth/`:
+
+- `GROWTH_STRATEGY.md`
+- `KEYWORD_RESEARCH.md`
+- `SEO_CONTENT_PLAN.md`
+- `30_DAY_CONTENT_CALENDAR.md`
+- `REDDIT_COMMUNITY_PLAYBOOK.md`
+- `ASO_LISTING_DRAFT.md`
+- `ASO_ASSET_BRIEF.md`
+- `PLAY_STORE_ACQUISITION_GUIDE.md`
+- `SEARCH_CONSOLE_SETUP.md`
+- `GA4_GROWTH_REPORTING.md`
+- `INTERNATIONAL_SEO_PLAN.md`
 
 ## AdMob `app-ads.txt`
 

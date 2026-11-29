@@ -6,10 +6,12 @@ import type { AnalyticsEventName } from '@/lib/analytics/events';
 import {
   trackAdvertiseCtaClick,
   trackContactClick,
+  trackFeaturePageCtaClick,
   trackFeatureGuideClick,
   trackPlayStoreCtaClick,
   trackPricingCtaClick,
   trackWaitlistCtaClick,
+  trackWorkspaceCtaClick,
 } from '@/lib/analytics/events';
 
 type AnalyticsLinkProps = {
@@ -50,6 +52,20 @@ function fireEvent({
       break;
     case 'feature_guide_click':
       trackFeatureGuideClick({
+        ctaLocation: ctaLocation || 'unknown',
+        featureName: featureName || 'unknown',
+        destination: href,
+      });
+      break;
+    case 'workspace_cta_click':
+      trackWorkspaceCtaClick({
+        ctaLocation: ctaLocation || 'unknown',
+        workspaceName: featureName || 'unknown',
+        destination: href,
+      });
+      break;
+    case 'feature_page_cta_click':
+      trackFeaturePageCtaClick({
         ctaLocation: ctaLocation || 'unknown',
         featureName: featureName || 'unknown',
         destination: href,

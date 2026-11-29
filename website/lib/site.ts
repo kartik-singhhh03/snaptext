@@ -1,3 +1,5 @@
+import { resolveSiteUrl } from '@/lib/seo';
+
 export const brand = {
   name: 'SnapText',
   tagline: 'Your documents, handled.',
@@ -6,7 +8,7 @@ export const brand = {
 };
 
 /** Empty string means preview / not configured — do not invent a domain. */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, '');
+export const siteUrl = resolveSiteUrl();
 
 /**
  * Public support mailbox for Play / AdMob / site contact.
@@ -20,6 +22,10 @@ export const supportEmail =
 /** Official Tally launch waitlist embed (form GelQo2). */
 export const tallyWaitlistEmbedUrl =
   'https://tally.so/embed/GelQo2?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1';
+
+/** Official Google Play listing page for the app package. */
+export const officialPlayListingUrl =
+  'https://play.google.com/store/apps/details?id=com.snaptext.snaptext';
 
 /** Public Play Store listing when available. Empty = coming soon CTA. */
 export const playStoreUrl = process.env.NEXT_PUBLIC_PLAY_STORE_URL || '';
@@ -64,23 +70,24 @@ export function savings(currency: 'usd' | 'inr') {
 
 /** Primary floating-nav links (desktop center / mobile menu). */
 export const nav = [
-  { href: '/#pdf-workspace', label: 'PDF Tools' },
-  { href: '/#text-workspace', label: 'Text Tools' },
-  { href: '/#image-workspace', label: 'Image Tools' },
-  { href: '/#student-workflows', label: 'Student workflows' },
-  { href: '/privacy/', label: 'Privacy' },
-  { href: '/support/', label: 'Support' },
+  { href: '/pdf-tools/', label: 'PDF Tools' },
+  { href: '/text-tools/', label: 'Text Tools' },
+  { href: '/image-tools/', label: 'Image Tools' },
+  { href: '/student-tools/', label: 'Student tools' },
+  { href: '/guides/', label: 'Guides' },
+  { href: '/pricing/', label: 'Pricing' },
 ] as const;
 
 export const footerProduct = [
-  { href: '/#pdf-workspace', label: 'PDF Workspace' },
-  { href: '/#text-workspace', label: 'Text Workspace' },
-  { href: '/#image-workspace', label: 'Image Workspace' },
-  { href: '/#student-workflows', label: 'Student workflows' },
+  { href: '/pdf-tools/', label: 'PDF Workspace' },
+  { href: '/text-tools/', label: 'Text Workspace' },
+  { href: '/image-tools/', label: 'Image Workspace' },
+  { href: '/student-tools/', label: 'Student workflows' },
   { href: '/pricing/', label: 'Pricing' },
 ] as const;
 
 export const footerResources = [
+  { href: '/guides/', label: 'Guides' },
   { href: '/support/', label: 'Support' },
   { href: '/advertise/', label: 'Advertise' },
   { href: '/#faq', label: 'FAQ' },
