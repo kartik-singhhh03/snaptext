@@ -1930,9 +1930,12 @@ main {
   .showcase-mobile-rail {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(210px, 68vw);
+    grid-auto-columns: minmax(0, min(210px, 72vw));
     gap: 0.9rem;
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     padding: 0.35rem 0.15rem 1rem;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
@@ -1942,6 +1945,7 @@ main {
   .phone-mobile-card {
     position: relative;
     width: 100%;
+    max-width: 100%;
     scroll-snap-align: center;
     animation: none;
     transform: none;
@@ -1949,6 +1953,8 @@ main {
 
   .showcase-mobile-item {
     margin: 0;
+    max-width: 100%;
+    min-width: 0;
     scroll-snap-align: center;
   }
 
@@ -2687,12 +2693,25 @@ html.has-cursor-glow .cursor-glow {
   }
 
   .editorial-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
     margin: 0.85rem 0;
+    max-width: 100%;
   }
 
   .editorial-chip {
     font-size: 0.78rem;
     padding: 0.35rem 0.65rem;
+    max-width: 100%;
+  }
+
+  .hero-glow-drift {
+    left: 0;
+    right: 0;
+    transform: none !important;
+    animation: none;
+    filter: blur(18px);
   }
 
   .editorial-phone {
