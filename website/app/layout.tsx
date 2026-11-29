@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import './globals.css';
 import { AnalyticsConsent } from '@/components/analytics/AnalyticsConsent';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
+import { CursorGlow } from '@/components/CursorGlow';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { absoluteUrl, brand, isProductionSite, siteUrl } from '@/lib/site';
@@ -30,19 +31,33 @@ export const metadata: Metadata = {
     template: `%s · ${brand.name}`,
   },
   description: brand.description,
+  icons: {
+    icon: [{ url: '/brand/icon-512.png', type: 'image/png' }],
+    apple: [{ url: '/brand/icon-512.png' }],
+  },
   openGraph: {
     title: `${brand.name} — Your documents, handled.`,
     description: brand.description,
     type: 'website',
     url: absoluteUrl('/'),
-    images: absoluteUrl('/images/app/home/home-dashboard.jpg')
-      ? [{ url: absoluteUrl('/images/app/home/home-dashboard.jpg')! }]
+    images: absoluteUrl('/images/app/home/home-workspaces.jpg')
+      ? [
+          {
+            url: absoluteUrl('/images/app/home/home-workspaces.jpg')!,
+            width: 1080,
+            height: 1920,
+            alt: 'SnapText Android app with PDF, Text and Image workspaces',
+          },
+        ]
       : undefined,
   },
   twitter: {
     card: 'summary_large_image',
     title: `${brand.name} — Your documents, handled.`,
     description: brand.description,
+    images: absoluteUrl('/images/app/home/home-workspaces.jpg')
+      ? [absoluteUrl('/images/app/home/home-workspaces.jpg')!]
+      : undefined,
   },
   robots: isProductionSite
     ? { index: true, follow: true }
@@ -58,6 +73,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${manrope.variable} ${instrumentSerif.variable}`}>
       <body>
+        <CursorGlow />
         <Suspense fallback={null}>
           <GoogleAnalytics />
         </Suspense>

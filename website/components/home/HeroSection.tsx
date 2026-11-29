@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { PlayCta, WaitlistCta } from '@/components/CtaButton';
+import { StoreBadges } from '@/components/StoreBadges';
 import { ProductShowcase } from '@/components/home/ProductShowcase';
+import { closedTestingUrl, playStoreUrl } from '@/lib/site';
 import { releaseStatus } from '@/lib/releaseStatus';
 
 function ChipIcon({
@@ -19,10 +21,27 @@ function ChipIcon({
   );
 }
 
+function HeroPrimaryCta() {
+  if (releaseStatus.publicPlayListingLive && playStoreUrl) {
+    return <PlayCta className="btn btn-primary" ctaLocation="hero" />;
+  }
+  if (closedTestingUrl) {
+    return (
+      <PlayCta
+        className="btn btn-primary"
+        ctaLocation="hero"
+        liveLabel="Join closed testing"
+      />
+    );
+  }
+  return <WaitlistCta className="btn btn-primary" ctaLocation="hero" />;
+}
+
 export function HeroSection() {
   return (
-    <section className="hero" aria-labelledby="hero-title">
+    <section className="hero glow-region" aria-labelledby="hero-title">
       <div className="hero-glow" aria-hidden="true" />
+      <div className="hero-glow-drift" aria-hidden="true" />
       <div className="wrap">
         <div className="hero-inner">
           <p className="eyebrow hero-anim" style={{ ['--delay' as string]: '0ms' }}>
@@ -43,9 +62,9 @@ export function HeroSection() {
             style={{ ['--delay' as string]: '160ms' }}
           >
             Scan, extract, clean, convert and prepare your documents — all from
-            your phone. From classroom notes to assignment PDFs, application
-            photographs and cleaned OCR text, SnapText brings everyday document
-            tools into one simple workspace.
+            your phone. From assignment PDFs and scanned notes to application
+            photos and signatures, SnapText brings everyday document tools into
+            one simple workspace.
           </p>
 
           <div
@@ -53,13 +72,22 @@ export function HeroSection() {
             style={{ ['--delay' as string]: '240ms' }}
           >
             <div className="cta-row hero-actions" id="get-snaptext">
-              <WaitlistCta className="btn btn-primary" ctaLocation="hero" />
-              <PlayCta className="btn btn-ghost" ctaLocation="hero" />
+              <HeroPrimaryCta />
+              {!releaseStatus.publicPlayListingLive && closedTestingUrl ? (
+                <WaitlistCta
+                  className="btn btn-ghost"
+                  label="Join the waitlist"
+                  ctaLocation="hero_secondary"
+                />
+              ) : (
+                <PlayCta className="btn btn-ghost" ctaLocation="hero_secondary" />
+              )}
               <Link className="btn btn-link" href="#workspaces">
                 Explore SnapText →
               </Link>
             </div>
             <p className="hero-note">{releaseStatus.heroNote}</p>
+            <StoreBadges className="hero-store-badges" ctaLocation="hero_badges" />
           </div>
 
           <div

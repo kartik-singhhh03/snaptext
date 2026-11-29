@@ -31,11 +31,30 @@ export const officialPlayListingUrl =
 export const playStoreUrl = process.env.NEXT_PUBLIC_PLAY_STORE_URL || '';
 
 /**
- * Optional closed-testing / beta opt-in URL.
- * Used as a secondary CTA target when the public listing is not live yet.
+ * Closed-testing / beta opt-in URL.
+ * Prefer env override; fall back to the verified Play Console tester URL.
+ * Never reuse the public listing URL as a closed-test opt-in.
  */
+export const defaultClosedTestingUrl =
+  'https://play.google.com/apps/testing/com.snaptext.snaptext';
+
 export const closedTestingUrl =
-  process.env.NEXT_PUBLIC_CLOSED_TESTING_URL || '';
+  process.env.NEXT_PUBLIC_CLOSED_TESTING_URL || defaultClosedTestingUrl;
+
+/** Founder / developer public profiles (exact URLs provided by the owner). */
+export const founder = {
+  name: 'Kartik Singh',
+  role: 'Independent developer building practical, privacy-conscious document tools.',
+  linkedinUrl: 'https://www.linkedin.com/in/kartik-singh-879b6b288/',
+  xUrl: 'https://x.com/kartik_singhhh',
+} as const;
+
+/** Product Hunt announcement — no live launch URL yet. */
+export const productHunt = {
+  comingSoon: true,
+  label: 'Coming soon on Product Hunt',
+  url: process.env.NEXT_PUBLIC_PRODUCT_HUNT_URL || '',
+} as const;
 
 /** ISO date for Privacy / Terms “last updated” lines. */
 export const legalLastUpdated = '29 November 2026';

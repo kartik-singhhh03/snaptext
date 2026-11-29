@@ -61,6 +61,7 @@ export function PlayCta({
       <a
         className={className}
         href={closedTestingUrl}
+        target="_blank"
         rel="noopener noreferrer"
         onClick={() => {
           if (secondaryEvent === 'pricing_cta_click') {
@@ -111,7 +112,12 @@ export function NavCta({
 
   if (closedTestingUrl) {
     return (
-      <a className={className} href={closedTestingUrl} rel="noopener noreferrer">
+      <a
+        className={className}
+        href={closedTestingUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         Join closed testing
       </a>
     );

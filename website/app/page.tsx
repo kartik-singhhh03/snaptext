@@ -5,6 +5,7 @@ import {
 } from '@/components/JsonLd';
 import { FAQAccordion } from '@/components/home/FAQAccordion';
 import { FinalCTA } from '@/components/home/FinalCTA';
+import { FounderSection } from '@/components/home/FounderSection';
 import { HeroSection } from '@/components/home/HeroSection';
 import { PricingSection } from '@/components/home/PricingSection';
 import { PrivacySection } from '@/components/home/PrivacySection';
@@ -29,6 +30,7 @@ export default function HomePage() {
       <PricingSection />
       <WaitlistSection />
       <FAQAccordion />
+      <FounderSection />
       <WaitlistSection compact />
       <FinalCTA />
     </>

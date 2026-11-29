@@ -4,80 +4,66 @@ import { Reveal } from '@/components/Reveal';
 import { appScreenshots } from '@/lib/site';
 import { releaseStatus } from '@/lib/releaseStatus';
 
-type Workspace = {
+type FeatureCard = {
   id: string;
   kicker: string;
   title: string;
   description: string;
-  bullets: string[];
+  chips: string[];
   note?: string;
   cta: string;
   href: string;
   screenshot: (typeof appScreenshots)[keyof typeof appScreenshots];
-  reverse?: boolean;
+  secondaryScreenshot?: (typeof appScreenshots)[keyof typeof appScreenshots];
+  tone: 'peach' | 'lavender' | 'blue' | 'warm';
 };
 
-const workspaces: Workspace[] = [
+const featureCards: FeatureCard[] = [
   {
     id: 'pdf-workspace',
     kicker: 'PDF Workspace',
-    title: 'Everything your PDFs need.',
+    title: 'PDFs, ready for the next step.',
     description:
-      'Merge, split, organize, compress, protect and convert PDF documents using practical controls and real previews.',
-    bullets: [
-      'Merge, split, organize, rotate and reorder pages',
-      'Compression with honest size reporting and DPI/quality controls',
-      'PDF ↔ images with paper-size options',
-      'AES-256 password protection',
-      'Draft previews before you share or Save As',
-    ],
-    note: 'File-size targets are best-effort. Raster compression may remove searchable text. Annotations and bookmarks may not survive every operation.',
+      'Merge, split, organize, compress and protect documents with practical controls and real previews.',
+    chips: ['Merge', 'Split', 'Compress', 'Organize', 'Protect'],
+    note: 'File-size targets are best-effort. Raster compression may remove searchable text.',
     cta: 'Explore PDF tools',
     href: '/pdf-tools/',
     screenshot: appScreenshots.pdfWorkspace,
+    tone: 'peach',
   },
   {
     id: 'text-workspace',
     kicker: 'Text Workspace',
     title: 'Make extracted text actually useful.',
     description:
-      'Clean OCR results, find and replace text, format documents, inspect statistics and convert information into useful files.',
-    bullets: [
-      'Clean Text for OCR tidy-up',
-      'Find & Replace with case, whole-word and regex options',
-      'Formatter, statistics, PDF → Text and Text → PDF',
-      'Table to CSV for structured exports',
-      'Hindi and English OCR pathways where supported',
-    ],
-    note: 'Handwriting OCR is not perfect. Complex tables and Devanagari PDF shaping have known limits — preview before you rely on print output.',
+      'Clean OCR results, find and replace content, format text and turn documents into useful files.',
+    chips: ['OCR', 'Clean', 'Format', 'Search', 'Convert'],
+    note: 'Handwriting OCR is not perfect. Complex tables and Devanagari PDF shaping have known limits.',
     cta: 'Explore text tools',
     href: '/text-tools/',
     screenshot: appScreenshots.textWorkspace,
-    reverse: true,
+    tone: 'lavender',
   },
   {
     id: 'image-workspace',
     kicker: 'Image Workspace',
     title: 'More control over every image.',
     description:
-      'Resize, compress, convert, crop, adjust and prepare photographs using flexible on-device image controls.',
-    bullets: [
-      'Compress, resize, convert, crop and adjust',
-      'Passport & ID Photo Studio and Batch Image Studio',
-      'Background Remover with brush refine',
-      'Photo & Signature Maker for application packs',
-      'Transparent PNG and solid-background exports',
-    ],
-    note: 'Background Remover uses on-device selfie/people segmentation — not guaranteed general object removal. Passport sizes vary by issuing authority.',
+      'Resize, compress, crop, adjust and prepare photographs with flexible image controls.',
+    chips: ['Resize', 'Compress', 'Crop', 'Background', 'Passport'],
+    note: 'Background Remover is designed for people/selfies — not universal object removal.',
     cta: 'Explore image tools',
     href: '/image-tools/',
     screenshot: appScreenshots.imageWorkspace,
+    secondaryScreenshot: appScreenshots.backgroundRemover,
+    tone: 'blue',
   },
 ];
 
 export function WorkspaceShowcase() {
   return (
-    <section className="section" id="workspaces" aria-labelledby="workspaces-title">
+    <section className="section glow-region" id="workspaces" aria-labelledby="workspaces-title">
       <div className="wrap">
         <Reveal className="section-head">
           <p className="section-kicker">Product</p>
@@ -94,44 +80,70 @@ export function WorkspaceShowcase() {
           ) : null}
         </Reveal>
 
-        <div className="workspace-stack">
-          {workspaces.map((ws) => (
-            <Reveal key={ws.id} className={`workspace-row${ws.reverse ? ' is-reverse' : ''}`}>
-              <article id={ws.id} className="workspace-copy">
-                <p className="section-kicker">{ws.kicker}</p>
-                <h3 className="workspace-title">{ws.title}</h3>
-                <p className="workspace-lead">{ws.description}</p>
-                <ul className="workspace-list">
-                  {ws.bullets.map((b) => (
-                    <li key={b}>{b}</li>
+        <div className="editorial-stack">
+          {featureCards.map((card, index) => (
+            <Reveal
+              key={card.id}
+              className={`editorial-card tone-${card.tone}${index % 2 === 1 ? ' is-flip' : ''}`}
+            >
+              <article id={card.id} className="editorial-copy">
+                <p className="section-kicker">{card.kicker}</p>
+                <h3 className="editorial-title">{card.title}</h3>
+                <p className="editorial-lead">{card.description}</p>
+                <div className="editorial-chips" aria-label={`${card.kicker} tools`}>
+                  {card.chips.map((chip) => (
+                    <span key={chip} className="editorial-chip">
+                      {chip}
+                    </span>
                   ))}
-                </ul>
-                {ws.note ? <p className="workspace-note">{ws.note}</p> : null}
+                </div>
+                {card.note ? <p className="workspace-note">{card.note}</p> : null}
                 <AnalyticsLink
                   className="btn btn-ghost"
-                  href={ws.href}
+                  href={card.href}
                   eventName="workspace_cta_click"
                   ctaLocation="home_workspace_showcase"
-                  featureName={ws.kicker.toLowerCase().replace(/\s+/g, '_')}
+                  featureName={card.kicker.toLowerCase().replace(/\s+/g, '_')}
                 >
-                  {ws.cta}
+                  {card.cta}
                 </AnalyticsLink>
               </article>
-              <figure className="workspace-shot">
-                <div className="phone phone-solo">
-                  <div className="phone-screen">
-                    <Image
-                      src={ws.screenshot.src}
-                      alt={ws.screenshot.alt}
-                      width={ws.screenshot.width}
-                      height={ws.screenshot.height}
-                      sizes="(max-width: 960px) 70vw, 300px"
-                      loading="lazy"
-                    />
+
+              <div className="editorial-visual">
+                <div className="editorial-phone">
+                  <div className="phone phone-solo">
+                    <div className="phone-screen">
+                      <Image
+                        src={card.screenshot.src}
+                        alt={card.screenshot.alt}
+                        width={card.screenshot.width}
+                        height={card.screenshot.height}
+                        sizes="(max-width: 960px) 70vw, 300px"
+                        loading="lazy"
+                      />
+                    </div>
                   </div>
                 </div>
-                <figcaption>{ws.kicker} on SnapText for Android</figcaption>
-              </figure>
+                {card.secondaryScreenshot ? (
+                  <div className="editorial-secondary">
+                    <Image
+                      src={card.secondaryScreenshot.src}
+                      alt={card.secondaryScreenshot.alt}
+                      width={card.secondaryScreenshot.width}
+                      height={card.secondaryScreenshot.height}
+                      sizes="(max-width: 960px) 40vw, 180px"
+                      loading="lazy"
+                    />
+                    <span className="editorial-float">Brush refine</span>
+                  </div>
+                ) : (
+                  <div className="editorial-meta" aria-hidden="true">
+                    {card.chips.slice(0, 3).map((chip) => (
+                      <span key={chip}>{chip}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
             </Reveal>
           ))}
         </div>

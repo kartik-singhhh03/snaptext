@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { Reveal } from '@/components/Reveal';
 import { appScreenshots } from '@/lib/site';
 import { releaseStatus } from '@/lib/releaseStatus';
@@ -22,10 +23,19 @@ const cards = [
   },
 ] as const;
 
+const flowSteps = [
+  'Select photographs and documents',
+  'Arrange pages',
+  'Add cover and numbering',
+  'Compress the result',
+  'Check file properties',
+  'Export',
+] as const;
+
 export function StudentWorkflows() {
   return (
     <section
-      className="section"
+      className="section glow-region"
       id="student-workflows"
       aria-labelledby="student-title"
     >
@@ -33,7 +43,7 @@ export function StudentWorkflows() {
         <Reveal className="section-head">
           <p className="section-kicker">Student & document workflows</p>
           <h2 id="student-title" className="section-title">
-            Made for the documents you actually need to submit.
+            From assignment photos to a finished submission.
           </h2>
           <p className="section-sub">
             Check your document against your selected requirements before
@@ -43,6 +53,20 @@ export function StudentWorkflows() {
           {releaseStatus.workspacesAvailability === 'upcoming' ? (
             <p className="release-pill">{releaseStatus.upcomingLabel}</p>
           ) : null}
+        </Reveal>
+
+        <Reveal className="workflow-flow-card">
+          <ol className="workflow-flow-list">
+            {flowSteps.map((step, index) => (
+              <li key={step}>
+                <span className="workflow-flow-index">{index + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+          <Link className="btn btn-ghost" href="/student-tools/">
+            Explore student tools
+          </Link>
         </Reveal>
 
         <div className="student-layout">

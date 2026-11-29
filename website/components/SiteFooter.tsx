@@ -1,5 +1,6 @@
 import { AnalyticsPreferencesButton } from '@/components/analytics/AnalyticsPreferencesButton';
 import { AnalyticsLink } from '@/components/analytics/AnalyticsLink';
+import { StoreBadges } from '@/components/StoreBadges';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -7,6 +8,7 @@ import {
   footerLegal,
   footerProduct,
   footerResources,
+  founder,
 } from '@/lib/site';
 
 export function SiteFooter() {
@@ -27,10 +29,29 @@ export function SiteFooter() {
             <span>{brand.name}</span>
           </Link>
           <p>
-            Android document scanner and OCR. Turn page photos into editable
-            text, review every result, and export clean documents — with OCR
-            running on your device.
+            Offline-first Android document tools for PDF, text and image
+            workflows. Core document processing is designed to run on your
+            device.
           </p>
+          <p className="footer-founder">
+            Built by {founder.name}.
+          </p>
+          <div className="footer-social">
+            <a
+              href={founder.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn
+            </a>
+            <a href={founder.xUrl} target="_blank" rel="noopener noreferrer">
+              Follow on X
+            </a>
+          </div>
+          <StoreBadges
+            className="footer-store-badges"
+            ctaLocation="footer_badges"
+          />
         </div>
 
         <div className="footer-col">
@@ -77,7 +98,7 @@ export function SiteFooter() {
           © {year} {brand.name}. All rights reserved.
         </span>
         <div className="footer-bottom-links">
-          <span>Android OCR scanner · Local document handling</span>
+          <span>Android document tools · Local-first workflows</span>
           <AnalyticsPreferencesButton className="footer-inline-button" />
         </div>
       </div>
