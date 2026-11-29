@@ -1425,14 +1425,22 @@ img {
   text-transform: uppercase;
 }
 
-.footer-col a {
+.footer-col a,
+.footer-col button {
   display: block;
   color: var(--muted);
   text-decoration: none;
   margin-bottom: 0.55rem;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.footer-col a:hover {
+.footer-col a:hover,
+.footer-col button:hover {
   color: var(--foreground);
 }
 
@@ -1446,6 +1454,30 @@ img {
   justify-content: space-between;
   font-size: 0.86rem;
   color: var(--muted-soft);
+}
+
+.footer-bottom-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
+}
+
+.footer-inline-button {
+  background: transparent;
+  border: 0;
+  color: var(--brand-blue);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.footer-inline-button:hover {
+  color: var(--foreground);
 }
 
 /* ---------- Inner page helpers ---------- */
@@ -1590,6 +1622,67 @@ img {
   margin: 0;
   color: var(--muted);
   font-size: 0.95rem;
+}
+
+/* ---------- Analytics consent ---------- */
+.analytics-consent-shell {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 70;
+  width: min(26rem, calc(100vw - 2rem));
+}
+
+.analytics-consent-card {
+  border: 1px solid rgba(234, 231, 226, 0.96);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 1.1rem 1.1rem 1rem;
+}
+
+.analytics-consent-eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.analytics-consent-title {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.analytics-consent-copy {
+  margin: 0.8rem 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.analytics-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.analytics-consent-manage {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  color: var(--muted);
+  font-size: 0.88rem;
 }
 
 /* ---------- Reveal animations ---------- */

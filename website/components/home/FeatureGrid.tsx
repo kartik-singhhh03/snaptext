@@ -1,5 +1,5 @@
+import { AnalyticsLink } from '@/components/analytics/AnalyticsLink';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Reveal } from '@/components/Reveal';
 
 const features = [
@@ -56,7 +56,13 @@ export function FeatureGrid() {
         <div className="feature-grid">
           {features.map((feature, index) => (
             <Reveal key={feature.title} delayMs={index * 80}>
-              <Link className="feature-card" href={feature.href}>
+              <AnalyticsLink
+                className="feature-card"
+                href={feature.href}
+                eventName="feature_guide_click"
+                ctaLocation="home_feature_grid"
+                featureName={feature.label.toLowerCase().replace(/\s+/g, '_')}
+              >
                 <div className="feature-card-body">
                   <span className="feature-label">{feature.label}</span>
                   <h3>{feature.title}</h3>
@@ -72,7 +78,7 @@ export function FeatureGrid() {
                     loading="lazy"
                   />
                 </div>
-              </Link>
+              </AnalyticsLink>
             </Reveal>
           ))}
         </div>

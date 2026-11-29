@@ -1,3 +1,4 @@
+import { PlayCta, WaitlistCta } from '@/components/CtaButton';
 import { Reveal } from '@/components/Reveal';
 import { releaseStatus } from '@/lib/releaseStatus';
 
@@ -22,6 +23,18 @@ export function PricingSection() {
             Play when available. We do not promise that every feature stays free
             forever.
           </p>
+          <div className="cta-row pricing-actions">
+            <WaitlistCta
+              className="btn btn-primary"
+              ctaLocation="pricing_section"
+              secondaryEvent="pricing_cta_click"
+            />
+            <PlayCta
+              className="btn btn-ghost"
+              ctaLocation="pricing_section"
+              secondaryEvent="pricing_cta_click"
+            />
+          </div>
         </Reveal>
       </div>
     </section>

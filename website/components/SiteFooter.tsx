@@ -1,3 +1,5 @@
+import { AnalyticsPreferencesButton } from '@/components/analytics/AnalyticsPreferencesButton';
+import { AnalyticsLink } from '@/components/analytics/AnalyticsLink';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -44,9 +46,14 @@ export function SiteFooter() {
           <h4>Resources</h4>
           {footerResources.map((item) =>
             item.href.startsWith('mailto:') ? (
-              <a key={item.href} href={item.href}>
+              <AnalyticsLink
+                key={item.href}
+                href={item.href}
+                eventName="contact_click"
+                ctaLocation="footer_contact"
+              >
                 {item.label}
-              </a>
+              </AnalyticsLink>
             ) : (
               <Link key={item.href} href={item.href}>
                 {item.label}
@@ -69,7 +76,10 @@ export function SiteFooter() {
         <span>
           © {year} {brand.name}. All rights reserved.
         </span>
-        <span>Android OCR scanner · Local document handling</span>
+        <div className="footer-bottom-links">
+          <span>Android OCR scanner · Local document handling</span>
+          <AnalyticsPreferencesButton className="footer-inline-button" />
+        </div>
       </div>
     </footer>
   );

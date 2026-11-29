@@ -1,9 +1,19 @@
+'use client';
+
 import { closedTestingUrl, playStoreUrl } from '@/lib/site';
+import { AnalyticsLink } from '@/components/analytics/AnalyticsLink';
+import {
+  trackPlayStoreCtaClick,
+  trackPricingCtaClick,
+  trackWaitlistCtaClick,
+} from '@/lib/analytics/events';
 
 type PlayCtaProps = {
   className?: string;
   comingSoonLabel?: string;
   liveLabel?: string;
+  ctaLocation?: string;
+  secondaryEvent?: 'pricing_cta_click';
 };
 
 /**
@@ -16,10 +26,28 @@ export function PlayCta({
   className = 'btn btn-primary',
   comingSoonLabel = 'Coming soon on Google Play',
   liveLabel = 'Get it on Google Play',
+  ctaLocation = 'unknown',
+  secondaryEvent,
 }: PlayCtaProps) {
   if (playStoreUrl) {
     return (
-      <a className={className} href={playStoreUrl} rel="noopener noreferrer">
+      <a
+        className={className}
+        href={playStoreUrl}
+        rel="noopener noreferrer"
+        onClick={() => {
+          trackPlayStoreCtaClick({
+            ctaLocation,
+            destination: playStoreUrl,
+          });
+          if (secondaryEvent === 'pricing_cta_click') {
+            trackPricingCtaClick({
+              ctaLocation,
+              destination: playStoreUrl,
+            });
+          }
+        }}
+      >
         {liveLabel}
       </a>
     );
@@ -41,31 +69,71 @@ export function PlayCta({
 }
 
 /** Navbar / mobile primary CTA — join the launch waitlist until Play is live. */
-export function NavCta({ className = 'btn btn-primary' }: { className?: string }) {
+export function NavCta({
+  className = 'btn btn-primary',
+  ctaLocation = 'nav',
+}: {
+  className?: string;
+  ctaLocation?: string;
+}) {
   if (playStoreUrl) {
     return (
-      <a className={className} href={playStoreUrl} rel="noopener noreferrer">
+      <a
+        className={className}
+        href={playStoreUrl}
+        rel="noopener noreferrer"
+        onClick={() =>
+          trackPlayStoreCtaClick({
+            ctaLocation,
+            destination: playStoreUrl,
+          })
+        }
+      >
         Get SnapText
       </a>
     );
   }
 
   return (
-    <a className={className} href="/#waitlist">
+    <AnalyticsLink
+      className={className}
+      href="/#waitlist"
+      eventName="waitlist_cta_click"
+      ctaLocation={ctaLocation}
+    >
       Join waitlist
-    </a>
+    </AnalyticsLink>
   );
 }
 
 export function WaitlistCta({
   className = 'btn btn-primary',
   label = 'Join the waitlist',
+  ctaLocation = 'unknown',
+  secondaryEvent,
 }: {
   className?: string;
   label?: string;
+  ctaLocation?: string;
+  secondaryEvent?: 'pricing_cta_click';
 }) {
   return (
-    <a className={className} href="/#waitlist">
+    <a
+      className={className}
+      href="/#waitlist"
+      onClick={() => {
+        trackWaitlistCtaClick({
+          ctaLocation,
+          destination: '/#waitlist',
+        });
+        if (secondaryEvent === 'pricing_cta_click') {
+          trackPricingCtaClick({
+            ctaLocation,
+            destination: '/#waitlist',
+          });
+        }
+      }}
+    >
       {label}
     </a>
   );

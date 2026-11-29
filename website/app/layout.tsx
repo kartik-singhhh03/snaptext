@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { Instrument_Serif, Manrope } from 'next/font/google';
+import { Suspense } from 'react';
 import './globals.css';
+import { AnalyticsConsent } from '@/components/analytics/AnalyticsConsent';
+import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { absoluteUrl, brand, isProductionSite, siteUrl } from '@/lib/site';
@@ -55,9 +58,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${manrope.variable} ${instrumentSerif.variable}`}>
       <body>
+        <Suspense fallback={null}>
+          <GoogleAnalytics />
+        </Suspense>
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />
+        <AnalyticsConsent />
       </body>
     </html>
   );

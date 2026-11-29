@@ -62,7 +62,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="nav-cta">
-          <NavCta />
+          <NavCta ctaLocation="nav_desktop" />
         </div>
 
         <button
@@ -95,7 +95,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div onClick={close}>
-          <NavCta />
+          <NavCta ctaLocation="nav_mobile" />
         </div>
       </div>
     </header>

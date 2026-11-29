@@ -1,4 +1,5 @@
 import { Reveal } from '@/components/Reveal';
+import { WaitlistCta } from '@/components/CtaButton';
 import { TallyEmbed } from '@/components/TallyEmbed';
 
 type WaitlistSectionProps = {
@@ -25,9 +26,7 @@ export function WaitlistSection({ compact = false }: WaitlistSectionProps) {
               on Android.
             </p>
             <div className="cta-row pricing-actions">
-              <a className="btn btn-primary" href="#waitlist">
-                Join the waitlist
-              </a>
+              <WaitlistCta className="btn btn-primary" ctaLocation="waitlist_teaser" />
             </div>
           </Reveal>
         </div>

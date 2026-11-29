@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AnalyticsPreferencesButton } from '@/components/analytics/AnalyticsPreferencesButton';
 import {
   absoluteUrl,
   brand,
@@ -10,7 +11,7 @@ import {
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'How SnapText handles on-device OCR, local document storage, the launch waitlist, AdMob, UMP consent, and RevenueCat subscriptions.',
+    'How SnapText handles on-device OCR, local document storage, website analytics consent, the launch waitlist, AdMob, UMP consent, and RevenueCat subscriptions.',
   alternates: absoluteUrl('/privacy/')
     ? { canonical: absoluteUrl('/privacy/') }
     : undefined,
@@ -86,6 +87,11 @@ export default function PrivacyPage() {
           <strong>Google Play Billing</strong> through the{' '}
           <strong>RevenueCat</strong> SDK. Document images and OCR text are{' '}
           <strong>not</strong> sent by SnapText to AdMob or RevenueCat.
+        </p>
+        <p>
+          The SnapText website may also use <strong>Google Analytics 4</strong>{' '}
+          for traffic and engagement measurement, but only after a visitor
+          explicitly accepts analytics.
         </p>
 
         <h2>3. Information the app accesses or creates</h2>
@@ -274,7 +280,42 @@ export default function PrivacyPage() {
           <strong>not</strong> collected through the website waitlist.
         </p>
 
-        <h2>10. Third-party services</h2>
+        <h2>10. Website analytics (Google Analytics 4)</h2>
+        <p>
+          The SnapText website may use <strong>Google Analytics 4 (GA4)</strong>{' '}
+          to understand website traffic, acquisition sources, broad geographic
+          audience, device categories, engagement, waitlist interest, pricing
+          interest, guide clicks, and advertiser enquiry interest.
+        </p>
+        <p>
+          GA4 is controlled through a visitor consent choice on this website.
+          Until analytics consent is granted, analytics storage is denied and
+          the Google Analytics tag is not initialized for measurement. If you
+          reject analytics or later withdraw consent, the website stops sending
+          further GA4 events from that browser session.
+        </p>
+        <p>
+          Website analytics events are designed to avoid sending waitlist email
+          addresses, Tally form answers, contact message contents, or other
+          intentional personally identifying form values as analytics event
+          parameters. We may record non-sensitive metadata such as page paths,
+          CTA location, destination type, feature name, and whether a waitlist
+          submission succeeded.
+        </p>
+        <p>
+          Google may process technical and usage information such as page views,
+          approximate location derived from IP, referrer, device/browser data,
+          and engagement metrics under its own terms. SnapText does not use this
+          analytics setup to enable advertising personalization.
+        </p>
+        <p>
+          You can change or withdraw your website analytics choice at any time:
+        </p>
+        <p>
+          <AnalyticsPreferencesButton className="btn btn-ghost" />
+        </p>
+
+        <h2>11. Third-party services</h2>
         <p>
           Third parties process data under their own policies, including:
         </p>
@@ -302,13 +343,18 @@ export default function PrivacyPage() {
             (website launch waitlist form processing)
           </li>
           <li>
+            <a href="https://support.google.com/analytics/answer/7318509">
+              Google Analytics Privacy Information
+            </a>
+          </li>
+          <li>
             <a href="https://play.google.com/about/play-terms/">
               Google Play Terms of Service
             </a>
           </li>
         </ul>
 
-        <h2>11. Retention and deletion</h2>
+        <h2>12. Retention and deletion</h2>
         <ul>
           <li>
             Documents remain on the device until you delete them in History or
@@ -333,7 +379,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
 
-        <h2>12. Your choices and privacy rights</h2>
+        <h2>13. Your choices and privacy rights</h2>
         <p>
           You can deny camera or photos permission (features that need them will
           not work); delete individual documents or wipe local data; export or
@@ -356,8 +402,12 @@ export default function PrivacyPage() {
           not assert that SnapText has completed a formal GDPR, UK GDPR, Swiss
           FADP, or CCPA/CPRA compliance programme.
         </p>
+        <p>
+          Website visitors can also reopen <strong>Analytics preferences</strong>{' '}
+          from the footer or this page to change analytics consent later.
+        </p>
 
-        <h2>13. Children</h2>
+        <h2>14. Children</h2>
         <p>
           SnapText is intended as a general-productivity document tool and is{' '}
           <strong>not directed at children under 13</strong> (or the equivalent
@@ -375,7 +425,7 @@ export default function PrivacyPage() {
           treatment without a deliberate audience decision.
         </p>
 
-        <h2>14. International users</h2>
+        <h2>15. International users</h2>
         <p>
           SnapText may be used by people in many countries. Advertising consent
           (UMP), Google Play Billing, RevenueCat, and the website waitlist
@@ -386,7 +436,7 @@ export default function PrivacyPage() {
           SnapText’s own document processing remains on your device.
         </p>
 
-        <h2>15. Changes</h2>
+        <h2>16. Changes</h2>
         <p>
           We may update this Privacy Policy when the app or its third-party
           integrations change. The “Last updated” date at the top will change
@@ -397,7 +447,7 @@ export default function PrivacyPage() {
           .
         </p>
 
-        <h2>16. Contact</h2>
+        <h2>17. Contact</h2>
         <p>
           Privacy questions:{' '}
           <a href={`mailto:${supportEmail}`}>{supportEmail}</a>

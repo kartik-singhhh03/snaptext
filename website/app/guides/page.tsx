@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { AnalyticsLink } from '@/components/analytics/AnalyticsLink';
 import { absoluteUrl } from '@/lib/site';
 import { guidePages } from '@/lib/pages';
 
@@ -22,15 +22,18 @@ export default function GuidesIndexPage() {
         </p>
         <div className="grid-3">
           {guidePages.map((g) => (
-            <Link
+            <AnalyticsLink
               key={g.slug}
               href={`/guides/${g.slug}/`}
               className="feature"
+              eventName="feature_guide_click"
+              ctaLocation="guides_index"
+              featureName={g.slug}
               style={{ textDecoration: 'none', color: 'inherit' }}
             >
               <h3>{g.title}</h3>
               <p>{g.description}</p>
-            </Link>
+            </AnalyticsLink>
           ))}
         </div>
       </div>

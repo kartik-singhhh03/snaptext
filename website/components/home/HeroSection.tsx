@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { PlayCta } from '@/components/CtaButton';
+import { PlayCta, WaitlistCta } from '@/components/CtaButton';
 import { ProductShowcase } from '@/components/home/ProductShowcase';
 import { releaseStatus } from '@/lib/releaseStatus';
 
@@ -53,10 +53,8 @@ export function HeroSection() {
             style={{ ['--delay' as string]: '240ms' }}
           >
             <div className="cta-row hero-actions" id="get-snaptext">
-              <a className="btn btn-primary" href="#waitlist">
-                Join the waitlist
-              </a>
-              <PlayCta className="btn btn-ghost" />
+              <WaitlistCta className="btn btn-primary" ctaLocation="hero" />
+              <PlayCta className="btn btn-ghost" ctaLocation="hero" />
               <Link className="btn btn-link" href="#workspaces">
                 Explore SnapText →
               </Link>

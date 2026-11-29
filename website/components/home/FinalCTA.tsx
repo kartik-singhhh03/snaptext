@@ -17,8 +17,8 @@ export function FinalCTA() {
             on Android. Join the launch list to hear when public access opens.
           </p>
           <div className="cta-row" style={{ justifyContent: 'center' }}>
-            <WaitlistCta />
-            <PlayCta className="btn btn-ghost" />
+            <WaitlistCta ctaLocation="final_cta" />
+            <PlayCta className="btn btn-ghost" ctaLocation="final_cta" />
             <Link className="btn btn-link" href="#workspaces">
               Explore workspaces →
             </Link>

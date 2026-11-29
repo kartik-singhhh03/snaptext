@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AnalyticsLink } from '@/components/analytics/AnalyticsLink';
 import { absoluteUrl, supportEmail } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -64,9 +65,16 @@ export default function AdvertisePage() {
 
         <h2>Contact</h2>
         <p>
-          Email <a href={mailto}>{supportEmail}</a> with the fields listed
-          above. A dedicated Tally form (separate from the waitlist) can be
-          added later without changing the app package.
+          Email{' '}
+          <AnalyticsLink
+            href={mailto}
+            eventName="advertise_cta_click"
+            ctaLocation="advertise_page"
+          >
+            {supportEmail}
+          </AnalyticsLink>{' '}
+          with the fields listed above. A dedicated Tally form (separate from
+          the waitlist) can be added later without changing the app package.
         </p>
       </div>
     </section>

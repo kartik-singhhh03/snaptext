@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PlayCta, WaitlistCta } from '@/components/CtaButton';
 import { PricingToggle } from '@/components/PricingToggle';
 import { absoluteUrl } from '@/lib/site';
 
@@ -34,6 +35,14 @@ export default function PricingPage() {
           free. Do not expect website checkout — billing is Google Play only for
           the Android app.
         </p>
+        <div className="cta-row">
+          <WaitlistCta ctaLocation="pricing_page" secondaryEvent="pricing_cta_click" />
+          <PlayCta
+            className="btn btn-ghost"
+            ctaLocation="pricing_page"
+            secondaryEvent="pricing_cta_click"
+          />
+        </div>
       </div>
     </section>
   );

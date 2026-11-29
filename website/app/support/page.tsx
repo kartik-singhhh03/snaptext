@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AnalyticsLink } from '@/components/analytics/AnalyticsLink';
 import { absoluteUrl, supportEmail } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -19,7 +20,14 @@ export default function SupportPage() {
           SnapText Pro, email the publisher.
         </p>
         <p>
-          Email <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
+          Email{' '}
+          <AnalyticsLink
+            href={`mailto:${supportEmail}`}
+            eventName="contact_click"
+            ctaLocation="support_page"
+          >
+            {supportEmail}
+          </AnalyticsLink>
         </p>
         <h2>Policies</h2>
         <p>
