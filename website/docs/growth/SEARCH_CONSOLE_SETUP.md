@@ -10,9 +10,22 @@
 
 - `app/sitemap.ts` — production-only sitemap of real public routes
 - `app/robots.ts` — allow crawl on production; disallow when site URL not production
+- `lib/seo.ts` — production host helpers and stable static dates
+- `lib/sitemapEntries.ts` — single source of truth for indexable sitemap paths
 - Unique titles/descriptions and canonicals on public pages
 - Stable `lastModified` values (not rebuilt as “now” for every URL)
 - Structured data: Organization, WebSite, SoftwareApplication (no fake ratings), Article + BreadcrumbList on guides
+- No fabricated `hreflang` locales until real localized pages exist
+
+### Current indexable URL set
+
+Expected production sitemap size: **30 URLs**
+
+- 12 static pages (`/`, pricing, how-it-works, guides index, privacy, terms, support, advertise, four workspace hubs)
+- 5 feature pages under `/features/`
+- 13 published guides under `/guides/`
+
+Exact sitemap URL: `https://snaptext-xi.vercel.app/sitemap.xml`
 
 ## Owner steps — Google Search Console
 

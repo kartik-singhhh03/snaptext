@@ -19,6 +19,7 @@ export const featurePages: SimplePage[] = [
     description:
       'Capture pages with SnapText Document Scanner or camera import on Android.',
     heading: 'Document capture that stays on your phone',
+    reviewedOn: '2026-11-20',
     paragraphs: [
       'SnapText helps you capture printed pages using Google ML Kit Document Scanner when Google Play services support is available, with system camera and gallery import as practical alternatives.',
       'Rotate pages, organise multi-page documents, and keep files in app-private storage for History and export.',
@@ -39,6 +40,7 @@ export const featurePages: SimplePage[] = [
     description:
       'Convert document photos to editable text with on-device OCR in SnapText.',
     heading: 'From photo to editable text',
+    reviewedOn: '2026-11-20',
     paragraphs: [
       'SnapText uses on-device Google ML Kit OCR to extract printed text from page images. Review and edit before you export or share.',
       'OCR can make mistakes. Handwriting is not guaranteed. Complex layouts may need correction.',
@@ -54,6 +56,7 @@ export const featurePages: SimplePage[] = [
     description:
       'English and Hindi/Devanagari printed text recognition on supported Android devices.',
     heading: 'English and Hindi on supported Android devices',
+    reviewedOn: '2026-11-20',
     paragraphs: [
       'SnapText can recognise printed Latin (English) text and printed Devanagari (Hindi) text using Google ML Kit models on supported configurations.',
       'Auto mode helps with mixed-script pages. Always verify critical fields before sharing.',
@@ -68,6 +71,7 @@ export const featurePages: SimplePage[] = [
     title: 'PDF export',
     description: 'Export Text PDF or Scanned PDF from SnapText documents.',
     heading: 'Text PDF or Scanned PDF — choose deliberately',
+    reviewedOn: '2026-11-20',
     paragraphs: [
       'Text PDF aims for selectable text. Scanned PDF preserves the visual appearance of page images.',
       'Hindi Text PDF rendering has known shaping limitations. Prefer Scanned PDF when visual fidelity matters most.',
@@ -83,6 +87,7 @@ export const featurePages: SimplePage[] = [
     description:
       'SnapText Verify helps you review OCR results against the original page.',
     heading: 'SnapText Verify',
+    reviewedOn: '2026-11-20',
     paragraphs: [
       'Verification tools help you compare extracted text with the source image so mistakes are easier to catch before export.',
       'Form Mode offers assisted form-field identification using heuristics — helpful, not perfect.',
